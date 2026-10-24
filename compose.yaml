@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17
+    container_name: love-trial-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: love_trial
+      POSTGRES_USER: love_trial_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U love_trial_user -d love_trial"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
