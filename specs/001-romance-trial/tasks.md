@@ -15,7 +15,7 @@
 - [X] T001 [P] `pom.xml` に Spring Boot 4.1.1 管理下の Spring Security、Spring Boot Validation、Flyway PostgreSQL 対応、Testcontainers PostgreSQL および Spring Security Test の依存関係を追加する。Argon2id を使う場合に限り必要な Bouncy Castle 依存を互換性確認のうえ追加し、既存 Java 21・Thymeleaf・Spring JDBC・PostgreSQL JDBC・Boot Test 依存を重複させない。
 - [X] T002 [P] `src/main/resources/application.properties` の PostgreSQL 接続先とユーザー名は既存開発構成を維持し、データベースパスワードを環境変数参照に切り替える。パスワード値をファイルに残さず、環境変数未設定時に安全でない既定値へフォールバックしない。
 - [X] T003 [P] `.gitignore` に `.env` と開発者固有の秘密設定ファイルを追加し、`.env.example` だけを追跡可能にする。実パスワードや認証情報は記載しない。
-- [ ] T004 `src/test/resources/application-test.properties` に Testcontainers PostgreSQL 用のテスト設定を追加する。接続先と認証情報は起動した PostgreSQL 17 コンテナから受け取り、開発 DB を誤って変更しないことを確認する。
+- [X] T004 `src/test/resources/application-test.properties` に Testcontainers PostgreSQL 用のテスト設定を追加する。接続先と認証情報は起動した PostgreSQL 17 コンテナから受け取り、開発 DB を誤って変更しないことを確認する。
 
 ## Phase 2: 基盤・DB（全ストーリーの前提）
 
