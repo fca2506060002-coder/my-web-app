@@ -1,10 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: 0.0.0 -> 1.0.0
-- Modified principles: initial constitution populated from template
-- Added sections: Core Principles, Additional Standards, Development Workflow, Governance
+- Version change: 1.0.0 -> 1.1.0
+- Modified principles: none; Core Principles I-V are unchanged
+- Added sections: Code Quality and Object-Oriented Design under Additional Standards
 - Removed sections: none
-- Deferred items: TODO(RATIFICATION_DATE): original adoption date is not recorded in this repository; the project adopts this constitution on 2026-10-24.
+- Deferred items: none
 -->
 
 # my-web-app Constitution
@@ -34,6 +34,19 @@ The repository must not contain secrets, local environment artifacts, or generat
 
 User-facing functionality must be accessible, deterministic, and safe under invalid or unexpected input. Error messages must be clear without exposing internal implementation details, and non-trivial flows must include explicit validation and recovery paths.
 
+### Code Quality and Object-Oriented Design
+
+- Javaのオブジェクト指向を活用し、クラスごとの責任を明確にすること。
+- Controller、Service、Repositoryなどの役割を分離すること。
+- SOLID原則を参考に、変更しやすく拡張しやすい設計にすること。
+- クラス名、メソッド名、変数名は処理内容が分かる名前にすること。
+- 同じ処理を不必要に重複させないこと（DRY原則）。
+- 複雑な処理は小さなメソッドに分割すること。
+- 不必要な抽象化や過剰設計を避け、シンプルな実装を優先すること（KISS・YAGNI）。
+- データベース処理と画面表示処理を適切に分離すること。
+- 重要な業務ロジックは自動テストで検証できる構造にすること。
+- 既存の仕様・設計を尊重し、変更が必要な場合は関連文書も更新すること。
+
 ## Development Workflow
 
 All work begins with a defined requirement or bug description. Implementation proceeds in small, reviewable increments, and each change must be traceable to its purpose in the repository history or issue tracking.
@@ -50,4 +63,4 @@ Amendments require written rationale, an updated version number, and a review of
 
 Versioning follows semantic versioning: MAJOR for incompatible governance or principle changes, MINOR for new or materially expanded guidance, and PATCH for clarifications or non-semantic improvements. Compliance review checks whether work matches the principles in this document and whether newly introduced rules are enforced consistently.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-24 | **Last Amended**: 2026-10-24
+**Version**: 1.1.0 | **Ratified**: 2026-10-24 | **Last Amended**: 2026-10-31
