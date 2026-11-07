@@ -42,7 +42,7 @@
 
 ### 実装
 
-- [ ] T012 [US1] `src/main/java/com/example/my_web_app/model/TrialSummary.java` と `src/main/java/com/example/my_web_app/model/TrialDetail.java` に HOME 用・詳細用表示モデルを作成し、公開モデルに投稿者ユーザー名を持たせない。
+- [X] T012 [US1] `src/main/java/com/example/my_web_app/model/TrialSummary.java` と `src/main/java/com/example/my_web_app/model/TrialDetail.java` に HOME 用・詳細用表示モデルを作成し、公開モデルに投稿者ユーザー名を持たせない。
 - [ ] T013 [US1] `src/main/java/com/example/my_web_app/repository/TrialRepository.java` に投稿詳細と新着一覧を読み取る `JdbcTemplate` のパラメーター化 SQL を作成し、新着順を `created_at DESC, id DESC` とする。ページ取得では最大11件を読み、画面へ返す最大10件と11件目の有無から続きの有無を判定する。
 - [ ] T014 [US1] `src/main/java/com/example/my_web_app/service/TrialQueryService.java` に公開詳細と結果取得を実装し、A悪い・B悪い・どちらも悪くないの票数・全票数を集計する。0票では割合を計算せず、1票以上では全票数を分母に整数％へ四捨五入する。
 - [ ] T015 [US1] `src/main/java/com/example/my_web_app/controller/HomeController.java` に `GET /` と `GET /trials/newest` を実装する。`GET /` は全体HTMLと初回最大10件、および続きがある場合の表示末尾 `created_at` + `id` カーソルを返す。`GET /trials/newest` はURLエンコードされた日時とIDのカーソルを受け取り、続き判定用に最大11件を取得して次の最大10件を含むThymeleaf部分HTMLを `text/html; charset=UTF-8` で返す。部分HTMLのルート要素に表示末尾の次カーソルと続きの有無を含め、続きがなければ次カーソルを空にする。不正カーソルは400で拒否する。
