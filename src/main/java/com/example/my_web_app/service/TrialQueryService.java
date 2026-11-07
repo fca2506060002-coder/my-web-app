@@ -2,6 +2,7 @@ package com.example.my_web_app.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -19,6 +20,11 @@ public class TrialQueryService {
 
 	public TrialQueryService(TrialRepository trialRepository) {
 		this.trialRepository = trialRepository;
+	}
+
+	public TrialRepository.TrialPage findNewestTrialsPage(
+			OffsetDateTime cursorCreatedAt, Long cursorId, int pageSize) {
+		return trialRepository.findNewestTrialsPage(cursorCreatedAt, cursorId, pageSize);
 	}
 
 	public Optional<TrialDetail> findPublicTrialDetail(long trialId) {
