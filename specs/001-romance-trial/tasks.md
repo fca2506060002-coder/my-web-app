@@ -71,8 +71,8 @@
 - [X] T024 [US2] `src/main/java/com/example/my_web_app/config/PasswordConfiguration.java` に `PasswordEncoder` を設定し、Argon2id 等の適応型一方向ハッシュだけを使い、テストで同じ平文から異なるハッシュが作られ正しい平文だけ検証に通ることを確認する。
 - [X] T025 [US2] `src/main/java/com/example/my_web_app/service/DatabaseUserDetailsService.java` と `src/main/java/com/example/my_web_app/config/SecurityConfiguration.java` に DB 会員認証・セッションログイン・ログアウト・公開 GET と認証必須操作のルールを設定する。CSRF を有効に保ち、ログインセッション Cookie とログアウト時の無効化を定義する。
 - [X] T026 [US2] `src/main/java/com/example/my_web_app/service/RegistrationService.java` に前後空白除去と大小文字を区別しないユーザー名正規化、登録重複検査、パスワードのハッシュ化を実装する。パスワードを DB・ログ・エラーに平文で記録しない。
-- [ ] T027 [US2] `src/main/java/com/example/my_web_app/repository/TrialRepository.java` に新規投稿 SQL を追加し、フォームから投稿者 ID を受け取らず、認証済み利用者 ID と本文だけで保存する。
-- [ ] T028 [US2] `src/main/java/com/example/my_web_app/service/TrialSubmissionService.java` にサーバー側入力再検証と認証ユーザーを投稿者に設定した作成処理を実装する。画面の入力チェックを回避した必須漏れ・空白のみ・文字数超過を作成前に拒否する。
+- [X] T027 [US2] `src/main/java/com/example/my_web_app/repository/TrialRepository.java` に新規投稿 SQL を追加し、フォームから投稿者 ID を受け取らず、認証済み利用者 ID と本文だけで保存する。
+- [X] T028 [US2] `src/main/java/com/example/my_web_app/service/TrialSubmissionService.java` にサーバー側入力再検証と認証ユーザーを投稿者に設定した作成処理を実装する。画面の入力チェックを回避した必須漏れ・空白のみ・文字数超過を作成前に拒否する。
 - [ ] T029 [US2] `src/main/java/com/example/my_web_app/controller/AuthenticationController.java` と `src/main/resources/templates/auth/register.html`、`src/main/resources/templates/auth/login.html` を作成し、登録フォーム・ログイン画面・重複名と入力エラーを日本語で表示する。認証失敗でアカウントの有無を明かさない。
 - [ ] T030 [US2] `src/main/java/com/example/my_web_app/controller/TrialSubmissionController.java` と `src/main/resources/templates/trial/new.html` を作成し、認証必須の投稿画面、個人情報を記載しない注意文、CSRF 付き POST、成功後の詳細遷移を実装する。編集・報告フォームを追加しない。
 - [ ] T031 [US2] `src/main/resources/templates/fragments/navigation.html` と `src/main/resources/templates/fragments/layout.html` にログイン中のユーザー向けログアウトフォームを追加し、ログアウトは CSRF トークン付き POST とする。

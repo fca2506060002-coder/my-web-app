@@ -7,19 +7,19 @@ import com.example.my_web_app.validation.CodePointSize;
 public class TrialSubmissionForm {
 
 	@NotBlank
-	@CodePointSize(min = 1, max = 100)
+	@CodePointSize(min = 1, max = 100, strip = true)
 	private String title;
 
 	@NotBlank
-	@CodePointSize(min = 1, max = 1000)
+	@CodePointSize(min = 1, max = 1000, strip = true)
 	private String situation;
 
 	@NotBlank
-	@CodePointSize(min = 1, max = 500)
+	@CodePointSize(min = 1, max = 500, strip = true)
 	private String claimA;
 
 	@NotBlank
-	@CodePointSize(min = 1, max = 500)
+	@CodePointSize(min = 1, max = 500, strip = true)
 	private String claimB;
 
 	public String getTitle() {

@@ -60,6 +60,12 @@ public class TrialRepository {
 			WHERE trial_id = ?
 			""";
 
+	private static final String INSERT_TRIAL_SQL = """
+			INSERT INTO trials (author_id, title, situation, claim_a, claim_b)
+			VALUES (?, ?, ?, ?, ?)
+			RETURNING id
+			""";
+
 	private static final RowMapper<TrialSummary> TRIAL_SUMMARY_ROW_MAPPER =
 			TrialRepository::mapTrialSummary;
 
@@ -119,6 +125,17 @@ public class TrialRepository {
 	public VoteCounts findVoteCountsByTrialId(long trialId) {
 		return jdbcTemplate.queryForObject(
 				FIND_TRIAL_VOTE_COUNTS_SQL, VOTE_COUNTS_ROW_MAPPER, trialId);
+	}
+
+	public long saveTrial(long authorId, String title, String situation, String claimA, String claimB) {
+		return jdbcTemplate.queryForObject(
+				INSERT_TRIAL_SQL,
+				Long.class,
+				authorId,
+				title,
+				situation,
+				claimA,
+				claimB);
 	}
 
 	private static TrialSummary mapTrialSummary(ResultSet resultSet, int rowNumber) throws SQLException {

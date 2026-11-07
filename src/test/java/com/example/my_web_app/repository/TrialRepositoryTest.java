@@ -93,6 +93,21 @@ class TrialRepositoryTest {
 	}
 
 	@Test
+	void savesTrialUsingParameterizedValuesAndReturnsGeneratedId() {
+		String title = "A's claim'); DROP TABLE users; --";
+
+		long trialId = trialRepository.saveTrial(
+				authorId, title, "situation", "claim A", "claim B");
+
+		assertThat(jdbcTemplate.queryForObject(
+				"SELECT title FROM trials WHERE id = ?", String.class, trialId))
+				.isEqualTo(title);
+		assertThat(jdbcTemplate.queryForObject(
+				"SELECT author_id FROM trials WHERE id = ?", Long.class, trialId))
+				.isEqualTo(authorId);
+	}
+
+	@Test
 	void returnsOneFullPageWhenThereAreTenTrials() {
 		List<TrialPosition> expected = insertTrials(10);
 		expected.sort(newestFirst());
