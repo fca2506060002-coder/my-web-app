@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
+<body>
+<section th:fragment="content" aria-labelledby="results-heading">
+    <h1 id="results-heading">投票結果</h1>
+    <p>投票総数: <span th:text="${results.totalVotes}">0</span>票</p>
+
+    <p th:unless="${showChart}" role="status" th:text="${noVotesMessage}">
+        まだ投票がありません
+    </p>
+
+    <div th:if="${showChart}"
+         data-testid="vote-results-chart"
+         role="group"
+         aria-label="投票結果のグラフ">
+        <div data-vote-choice="A_BAD">
+            <p id="a-bad-result">
+                <span>Aが悪い:</span>
+                <span th:text="${results.aBad.voteCount}">0</span>票
+                (<span th:text="${results.aBad.percentage.orElse(0)}">0</span>%)
+            </p>
+            <progress max="100"
+                      th:value="${results.aBad.percentage.orElse(0)}"
+                      aria-labelledby="a-bad-result">0%</progress>
+        </div>
+
+        <div data-vote-choice="B_BAD">
+            <p id="b-bad-result">
+                <span>Bが悪い:</span>
+                <span th:text="${results.bBad.voteCount}">0</span>票
+                (<span th:text="${results.bBad.percentage.orElse(0)}">0</span>%)
+            </p>
+            <progress max="100"
+                      th:value="${results.bBad.percentage.orElse(0)}"
+                      aria-labelledby="b-bad-result">0%</progress>
+        </div>
+
+        <div data-vote-choice="NEITHER">
+            <p id="neither-result">
+                <span>どちらも悪くない:</span>
+                <span th:text="${results.neither.voteCount}">0</span>票
+                (<span th:text="${results.neither.percentage.orElse(0)}">0</span>%)
+            </p>
+            <progress max="100"
+                      th:value="${results.neither.percentage.orElse(0)}"
+                      aria-labelledby="neither-result">0%</progress>
+        </div>
+    </div>
+
+    <p><a th:href="@{/}">HOMEへ戻る</a></p>
+</section>
+</body>
+</html>
