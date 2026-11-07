@@ -61,16 +61,16 @@
 ### テスト
 
 - [X] T019 [P] [US2] `src/test/java/com/example/my_web_app/service/RegistrationServiceTest.java` にユーザー名1〜30文字・空白のみ拒否・大小文字と前後空白を正規化した重複拒否、および8〜128文字パスワード境界の正常系／異常系テストを作成する。
-- [ ] T020 [P] [US2] `src/test/java/com/example/my_web_app/service/TrialSubmissionServiceTest.java` にタイトル1〜100文字、状況1〜1000文字、A側主張1〜500文字、B側主張1〜500文字の境界値、必須漏れ、空白のみ、上限超過、投稿後編集不可のテストを作成する。
-- [ ] T021 [P] [US2] `src/test/java/com/example/my_web_app/controller/AuthenticationAndSubmissionControllerTest.java` に未ログイン投稿拒否、登録・ログイン・ログアウト、フィールド別エラー、個人情報注意文表示、認証失敗時に登録ユーザーの有無を推測できない応答の MockMvc テストを作成する。
+- [X] T020 [P] [US2] `src/test/java/com/example/my_web_app/service/TrialSubmissionServiceTest.java` にタイトル1〜100文字、状況1〜1000文字、A側主張1〜500文字、B側主張1〜500文字の境界値、必須漏れ、空白のみ、上限超過、投稿後編集不可のテストを作成する。
+- [X] T021 [P] [US2] `src/test/java/com/example/my_web_app/controller/AuthenticationAndSubmissionControllerTest.java` に未ログイン投稿拒否、登録・ログイン・ログアウト、フィールド別エラー、個人情報注意文表示、認証失敗時に登録ユーザーの有無を推測できない応答の MockMvc テストを作成する。
 
 ### 実装
 
-- [ ] T022 [US2] `src/main/java/com/example/my_web_app/model/RegistrationForm.java` と `src/main/java/com/example/my_web_app/model/TrialSubmissionForm.java` に入力 DTO を作成し、ユーザー名1〜30文字、パスワード8〜128文字、タイトル1〜100文字、状況1〜1000文字、A側主張1〜500文字、B側主張1〜500文字の必須・文字数検証を宣言する。
-- [ ] T023 [US2] `src/main/java/com/example/my_web_app/repository/UserRepository.java` に正規化済みユーザー名での検索と新規登録を実装し、`username_normalized` 一意制約競合をユーザー向け重複エラーに変換する。
-- [ ] T024 [US2] `src/main/java/com/example/my_web_app/config/PasswordConfiguration.java` に `PasswordEncoder` を設定し、Argon2id 等の適応型一方向ハッシュだけを使い、テストで同じ平文から異なるハッシュが作られ正しい平文だけ検証に通ることを確認する。
-- [ ] T025 [US2] `src/main/java/com/example/my_web_app/service/DatabaseUserDetailsService.java` と `src/main/java/com/example/my_web_app/config/SecurityConfiguration.java` に DB 会員認証・セッションログイン・ログアウト・公開 GET と認証必須操作のルールを設定する。CSRF を有効に保ち、ログインセッション Cookie とログアウト時の無効化を定義する。
-- [ ] T026 [US2] `src/main/java/com/example/my_web_app/service/RegistrationService.java` に前後空白除去と大小文字を区別しないユーザー名正規化、登録重複検査、パスワードのハッシュ化を実装する。パスワードを DB・ログ・エラーに平文で記録しない。
+- [X] T022 [US2] `src/main/java/com/example/my_web_app/model/RegistrationForm.java` と `src/main/java/com/example/my_web_app/model/TrialSubmissionForm.java` に入力 DTO を作成し、ユーザー名1〜30文字、パスワード8〜128文字、タイトル1〜100文字、状況1〜1000文字、A側主張1〜500文字、B側主張1〜500文字の必須・文字数検証を宣言する。
+- [X] T023 [US2] `src/main/java/com/example/my_web_app/repository/UserRepository.java` に正規化済みユーザー名での検索と新規登録を実装し、`username_normalized` 一意制約競合をユーザー向け重複エラーに変換する。
+- [X] T024 [US2] `src/main/java/com/example/my_web_app/config/PasswordConfiguration.java` に `PasswordEncoder` を設定し、Argon2id 等の適応型一方向ハッシュだけを使い、テストで同じ平文から異なるハッシュが作られ正しい平文だけ検証に通ることを確認する。
+- [X] T025 [US2] `src/main/java/com/example/my_web_app/service/DatabaseUserDetailsService.java` と `src/main/java/com/example/my_web_app/config/SecurityConfiguration.java` に DB 会員認証・セッションログイン・ログアウト・公開 GET と認証必須操作のルールを設定する。CSRF を有効に保ち、ログインセッション Cookie とログアウト時の無効化を定義する。
+- [X] T026 [US2] `src/main/java/com/example/my_web_app/service/RegistrationService.java` に前後空白除去と大小文字を区別しないユーザー名正規化、登録重複検査、パスワードのハッシュ化を実装する。パスワードを DB・ログ・エラーに平文で記録しない。
 - [ ] T027 [US2] `src/main/java/com/example/my_web_app/repository/TrialRepository.java` に新規投稿 SQL を追加し、フォームから投稿者 ID を受け取らず、認証済み利用者 ID と本文だけで保存する。
 - [ ] T028 [US2] `src/main/java/com/example/my_web_app/service/TrialSubmissionService.java` にサーバー側入力再検証と認証ユーザーを投稿者に設定した作成処理を実装する。画面の入力チェックを回避した必須漏れ・空白のみ・文字数超過を作成前に拒否する。
 - [ ] T029 [US2] `src/main/java/com/example/my_web_app/controller/AuthenticationController.java` と `src/main/resources/templates/auth/register.html`、`src/main/resources/templates/auth/login.html` を作成し、登録フォーム・ログイン画面・重複名と入力エラーを日本語で表示する。認証失敗でアカウントの有無を明かさない。

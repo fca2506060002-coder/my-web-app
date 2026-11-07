@@ -16,6 +16,10 @@ public class SecurityConfiguration {
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(HttpMethod.GET, "/css/**", "/js/**")
 						.permitAll()
+						.requestMatchers(HttpMethod.GET, "/register", "/login")
+						.permitAll()
+						.requestMatchers(HttpMethod.POST, "/register")
+						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/", "/trials/newest", "/trials/*/results")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/trials/new")
@@ -24,8 +28,15 @@ public class SecurityConfiguration {
 						.permitAll()
 						.anyRequest()
 						.authenticated())
-				.formLogin(Customizer.withDefaults())
+				.formLogin(form -> form
+						.loginPage("/login")
+						.permitAll())
 				.httpBasic(Customizer.withDefaults())
+				.logout(logout -> logout
+						.logoutUrl("/logout")
+						.logoutSuccessUrl("/")
+						.invalidateHttpSession(true)
+						.deleteCookies("JSESSIONID"))
 				.build();
 	}
 }
