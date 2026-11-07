@@ -51,11 +51,23 @@ public class TrialRepository {
 			WHERE t.id = ?
 			""";
 
+	private static final String FIND_TRIAL_VOTE_COUNTS_SQL = """
+			SELECT COUNT(*) AS total_votes,
+			       COUNT(*) FILTER (WHERE choice = 'A_BAD') AS a_bad_votes,
+			       COUNT(*) FILTER (WHERE choice = 'B_BAD') AS b_bad_votes,
+			       COUNT(*) FILTER (WHERE choice = 'NEITHER') AS neither_votes
+			FROM votes
+			WHERE trial_id = ?
+			""";
+
 	private static final RowMapper<TrialSummary> TRIAL_SUMMARY_ROW_MAPPER =
 			TrialRepository::mapTrialSummary;
 
 	private static final RowMapper<TrialDetail> TRIAL_DETAIL_ROW_MAPPER =
 			TrialRepository::mapTrialDetail;
+
+	private static final RowMapper<VoteCounts> VOTE_COUNTS_ROW_MAPPER =
+			TrialRepository::mapVoteCounts;
 
 	private final JdbcTemplate jdbcTemplate;
 
@@ -104,6 +116,11 @@ public class TrialRepository {
 				.findFirst();
 	}
 
+	public VoteCounts findVoteCountsByTrialId(long trialId) {
+		return jdbcTemplate.queryForObject(
+				FIND_TRIAL_VOTE_COUNTS_SQL, VOTE_COUNTS_ROW_MAPPER, trialId);
+	}
+
 	private static TrialSummary mapTrialSummary(ResultSet resultSet, int rowNumber) throws SQLException {
 		return new TrialSummary(
 				resultSet.getLong("id"),
@@ -123,9 +140,20 @@ public class TrialRepository {
 				resultSet.getLong("like_count"));
 	}
 
+	private static VoteCounts mapVoteCounts(ResultSet resultSet, int rowNumber) throws SQLException {
+		return new VoteCounts(
+				resultSet.getLong("total_votes"),
+				resultSet.getLong("a_bad_votes"),
+				resultSet.getLong("b_bad_votes"),
+				resultSet.getLong("neither_votes"));
+	}
+
 	public record TrialPage(List<TrialSummary> trials, boolean hasMore) {
 		public TrialPage {
 			trials = List.copyOf(trials);
 		}
+	}
+
+	public record VoteCounts(long totalVotes, long aBadVotes, long bBadVotes, long neitherVotes) {
 	}
 }
