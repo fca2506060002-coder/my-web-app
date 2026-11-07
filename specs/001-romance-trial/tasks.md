@@ -60,7 +60,7 @@
 
 ### テスト
 
-- [ ] T019 [P] [US2] `src/test/java/com/example/my_web_app/service/RegistrationServiceTest.java` にユーザー名1〜30文字・空白のみ拒否・大小文字と前後空白を正規化した重複拒否、および8〜128文字パスワード境界の正常系／異常系テストを作成する。
+- [X] T019 [P] [US2] `src/test/java/com/example/my_web_app/service/RegistrationServiceTest.java` にユーザー名1〜30文字・空白のみ拒否・大小文字と前後空白を正規化した重複拒否、および8〜128文字パスワード境界の正常系／異常系テストを作成する。
 - [ ] T020 [P] [US2] `src/test/java/com/example/my_web_app/service/TrialSubmissionServiceTest.java` にタイトル1〜100文字、状況1〜1000文字、A側主張1〜500文字、B側主張1〜500文字の境界値、必須漏れ、空白のみ、上限超過、投稿後編集不可のテストを作成する。
 - [ ] T021 [P] [US2] `src/test/java/com/example/my_web_app/controller/AuthenticationAndSubmissionControllerTest.java` に未ログイン投稿拒否、登録・ログイン・ログアウト、フィールド別エラー、個人情報注意文表示、認証失敗時に登録ユーザーの有無を推測できない応答の MockMvc テストを作成する。
 
