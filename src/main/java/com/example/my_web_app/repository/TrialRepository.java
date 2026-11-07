@@ -1,0 +1,131 @@
+package com.example.my_web_app.repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+
+import com.example.my_web_app.model.TrialDetail;
+import com.example.my_web_app.model.TrialSummary;
+
+@Repository
+public class TrialRepository {
+
+	private static final int MAX_PAGE_SIZE = 10;
+
+	private static final String FIND_NEWEST_TRIALS_SQL = """
+			SELECT t.id,
+			       t.title,
+			       t.created_at,
+			       (SELECT COUNT(*) FROM likes l WHERE l.trial_id = t.id) AS like_count
+			FROM trials t
+			ORDER BY t.created_at DESC, t.id DESC
+			LIMIT ?
+			""";
+
+	private static final String FIND_NEWEST_TRIALS_AFTER_CURSOR_SQL = """
+			SELECT t.id,
+			       t.title,
+			       t.created_at,
+			       (SELECT COUNT(*) FROM likes l WHERE l.trial_id = t.id) AS like_count
+			FROM trials t
+			WHERE (t.created_at, t.id) < (?, ?)
+			ORDER BY t.created_at DESC, t.id DESC
+			LIMIT ?
+			""";
+
+	private static final String FIND_TRIAL_DETAIL_BY_ID_SQL = """
+			SELECT t.id,
+			       t.title,
+			       t.situation,
+			       t.claim_a,
+			       t.claim_b,
+			       t.created_at,
+			       (SELECT COUNT(*) FROM likes l WHERE l.trial_id = t.id) AS like_count
+			FROM trials t
+			WHERE t.id = ?
+			""";
+
+	private static final RowMapper<TrialSummary> TRIAL_SUMMARY_ROW_MAPPER =
+			TrialRepository::mapTrialSummary;
+
+	private static final RowMapper<TrialDetail> TRIAL_DETAIL_ROW_MAPPER =
+			TrialRepository::mapTrialDetail;
+
+	private final JdbcTemplate jdbcTemplate;
+
+	public TrialRepository(JdbcTemplate jdbcTemplate) {
+		this.jdbcTemplate = jdbcTemplate;
+	}
+
+	public List<TrialSummary> findNewestTrials(
+			OffsetDateTime cursorCreatedAt, Long cursorId, int pageSize) {
+		return findNewestTrialsPage(cursorCreatedAt, cursorId, pageSize).trials();
+	}
+
+	public TrialPage findNewestTrialsPage(
+			OffsetDateTime cursorCreatedAt, Long cursorId, int pageSize) {
+		if ((cursorCreatedAt == null) != (cursorId == null)) {
+			throw new IllegalArgumentException("Both cursor values must be provided together.");
+		}
+		if (pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+			throw new IllegalArgumentException("Page size must be between 1 and 10.");
+		}
+
+		int fetchSize = pageSize + 1;
+		List<TrialSummary> fetchedTrials;
+		if (cursorCreatedAt == null) {
+			fetchedTrials = jdbcTemplate.query(
+					FIND_NEWEST_TRIALS_SQL, TRIAL_SUMMARY_ROW_MAPPER, fetchSize);
+		} else {
+			fetchedTrials = jdbcTemplate.query(
+					FIND_NEWEST_TRIALS_AFTER_CURSOR_SQL,
+					TRIAL_SUMMARY_ROW_MAPPER,
+					cursorCreatedAt,
+					cursorId,
+					fetchSize);
+		}
+
+		boolean hasMore = fetchedTrials.size() > pageSize;
+		List<TrialSummary> trials = hasMore
+				? fetchedTrials.subList(0, pageSize)
+				: fetchedTrials;
+		return new TrialPage(trials, hasMore);
+	}
+
+	public Optional<TrialDetail> findTrialDetailById(long trialId) {
+		return jdbcTemplate.query(FIND_TRIAL_DETAIL_BY_ID_SQL, TRIAL_DETAIL_ROW_MAPPER, trialId)
+				.stream()
+				.findFirst();
+	}
+
+	private static TrialSummary mapTrialSummary(ResultSet resultSet, int rowNumber) throws SQLException {
+		return new TrialSummary(
+				resultSet.getLong("id"),
+				resultSet.getString("title"),
+				resultSet.getObject("created_at", OffsetDateTime.class),
+				resultSet.getLong("like_count"));
+	}
+
+	private static TrialDetail mapTrialDetail(ResultSet resultSet, int rowNumber) throws SQLException {
+		return new TrialDetail(
+				resultSet.getLong("id"),
+				resultSet.getString("title"),
+				resultSet.getString("situation"),
+				resultSet.getString("claim_a"),
+				resultSet.getString("claim_b"),
+				resultSet.getObject("created_at", OffsetDateTime.class),
+				resultSet.getLong("like_count"));
+	}
+
+	public record TrialPage(List<TrialSummary> trials, boolean hasMore) {
+		public TrialPage {
+			trials = List.copyOf(trials);
+		}
+	}
+}
