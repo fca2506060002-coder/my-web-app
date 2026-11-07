@@ -77,32 +77,56 @@ class AuthenticationAndSubmissionControllerTest {
 	void registersValidAccountWithoutPersistingTheRawPassword() throws Exception {
 		String password = "Passw0rd!";
 
-		mockMvc.perform(post("/register")
+		MvcResult registrationResult = mockMvc.perform(post("/register")
 						.accept(MediaType.TEXT_HTML)
 						.with(csrf())
 						.param("username", "new-member")
 						.param("password", password))
-				.andExpect(status().is3xxRedirection());
+				.andExpect(status().is3xxRedirection())
+				.andExpect(authenticated())
+				.andReturn();
 
 		String storedHash = jdbcTemplate.queryForObject(
 				"SELECT password_hash FROM users WHERE username_normalized = ?",
 				String.class, "new-member");
 		assertThat(storedHash).isNotEqualTo(password);
 		assertThat(passwordEncoder.matches(password, storedHash)).isTrue();
+
+		MockHttpSession session = (MockHttpSession) registrationResult.getRequest().getSession(false);
+		assertThat(session).isNotNull();
+		mockMvc.perform(get("/trials/new").session(session).accept(MediaType.TEXT_HTML))
+				.andExpect(status().isOk());
+	}
+
+	@Test
+	void duplicateUsernameIsRejectedWithoutSavingAnotherAccount() throws Exception {
+		createUser("existing-member", "Passw0rd!");
+
+		mockMvc.perform(post("/register")
+						.accept(MediaType.TEXT_HTML)
+						.with(csrf())
+						.param("username", " Existing-Member ")
+						.param("password", "Another123!"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("このユーザー名は既に使われています。")));
+
+		assertThat(countUsers()).isEqualTo(1);
 	}
 
 	@Test
 	void registrationValidationShowsErrorsForEachInvalidFieldWithoutSaving() throws Exception {
-		mockMvc.perform(post("/register")
+		MvcResult result = mockMvc.perform(post("/register")
 						.accept(MediaType.TEXT_HTML)
 						.with(csrf())
 						.param("username", " ")
 						.param("password", "short7"))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("ユーザー名")))
-				.andExpect(content().string(containsString("パスワード")));
+				.andExpect(content().string(containsString("パスワード")))
+				.andReturn();
 
 		assertThat(countUsers()).isZero();
+		assertThat(result.getResponse().getContentAsString()).doesNotContain("short7");
 	}
 
 	@Test
@@ -145,6 +169,45 @@ class AuthenticationAndSubmissionControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString(
 						"実名・住所・電話番号・連絡先など、個人を特定できる情報を書かないでください")));
+	}
+
+	@Test
+	void trialSubmissionUsesAuthenticatedPrincipalIdInsteadOfRequestParameter() throws Exception {
+		String username = "trial-author";
+		String password = "Passw0rd!";
+		long authorId = createUser(username, password);
+		long spoofedAuthorId = createUser("other-user", "OtherPass123!");
+
+		MvcResult loginResult = mockMvc.perform(post("/login")
+						.accept(MediaType.TEXT_HTML)
+						.with(csrf())
+						.param("username", username)
+						.param("password", password))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(authenticated())
+				.andReturn();
+		MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+		assertThat(session).isNotNull();
+
+		MvcResult submissionResult = mockMvc.perform(post("/trials")
+						.accept(MediaType.TEXT_HTML)
+						.session(session)
+						.with(csrf())
+						.param("title", "投稿者IDの検証")
+						.param("situation", "状況")
+						.param("claimA", "Aの主張")
+						.param("claimB", "Bの主張")
+						.param("authorId", Long.toString(spoofedAuthorId)))
+				.andExpect(status().is3xxRedirection())
+				.andReturn();
+
+		String redirectUrl = submissionResult.getResponse().getRedirectedUrl();
+		assertThat(redirectUrl).startsWith("/trials/");
+		long trialId = Long.parseLong(redirectUrl.substring("/trials/".length()));
+		assertThat(jdbcTemplate.queryForObject(
+				"SELECT author_id FROM trials WHERE id = ?", Long.class, trialId))
+				.isEqualTo(authorId);
+		assertThat(countTrials()).isEqualTo(1);
 	}
 
 	@Test
@@ -196,6 +259,13 @@ class AuthenticationAndSubmissionControllerTest {
 				.isEqualTo(unknownUsername.getResponse().getRedirectedUrl());
 		assertThat(wrongPassword.getResponse().getContentAsString())
 				.isEqualTo(unknownUsername.getResponse().getContentAsString());
+
+		mockMvc.perform(get("/login")
+						.accept(MediaType.TEXT_HTML)
+						.param("error", ""))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString(
+						"ユーザー名またはパスワードが正しくありません。")));
 	}
 
 	private long createUser(String username, String password) {

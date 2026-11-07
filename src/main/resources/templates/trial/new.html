@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
+<body>
+<section class="page-card form-page" th:fragment="content" aria-labelledby="new-trial-heading">
+    <h1 id="new-trial-heading">裁判を投稿</h1>
+
+    <p class="notice-panel">
+        実名・住所・電話番号・連絡先など、個人を特定できる情報を書かないでください。
+    </p>
+
+    <form th:action="@{/trials}" th:object="${trialSubmissionForm}" method="post">
+        <div class="form-field">
+            <label for="title">裁判タイトル（1〜100文字）</label>
+            <input id="title" type="text" th:field="*{title}" required
+                   aria-describedby="title-error" />
+            <p id="title-error" class="field-error"
+               th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+        </div>
+
+        <div class="form-field">
+            <label for="situation">状況説明（1〜1000文字）</label>
+            <textarea id="situation" th:field="*{situation}" rows="5" required
+                      aria-describedby="situation-error"></textarea>
+            <p id="situation-error" class="field-error"
+               th:if="${#fields.hasErrors('situation')}" th:errors="*{situation}"></p>
+        </div>
+
+        <div class="form-field">
+            <label for="claimA">A側の主張（1〜500文字）</label>
+            <textarea id="claimA" th:field="*{claimA}" rows="4" required
+                      aria-describedby="claim-a-error"></textarea>
+            <p id="claim-a-error" class="field-error"
+               th:if="${#fields.hasErrors('claimA')}" th:errors="*{claimA}"></p>
+        </div>
+
+        <div class="form-field">
+            <label for="claimB">B側の主張（1〜500文字）</label>
+            <textarea id="claimB" th:field="*{claimB}" rows="4" required
+                      aria-describedby="claim-b-error"></textarea>
+            <p id="claim-b-error" class="field-error"
+               th:if="${#fields.hasErrors('claimB')}" th:errors="*{claimB}"></p>
+        </div>
+
+        <button class="button button-primary" type="submit">裁判を投稿する</button>
+    </form>
+</section>
+</body>
+</html>
