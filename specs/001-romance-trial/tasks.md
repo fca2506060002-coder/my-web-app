@@ -37,7 +37,7 @@
 
 ### テスト
 
-- [ ] T010 [P] [US1] `src/test/java/com/example/my_web_app/repository/TrialRepositoryTest.java` に新着順リポジトリの正常系テストを作成し、同一時刻の投稿でも ID で順序が安定し、各ページが最大10件で重複・欠落なく取得できることを確認する。
+- [X] T010 [P] [US1] `src/test/java/com/example/my_web_app/repository/TrialRepositoryTest.java` に新着順リポジトリの正常系テストを作成し、同一時刻の投稿でも ID で順序が安定し、各ページが最大10件で重複・欠落なく取得できることを確認する。
 - [ ] T011 [P] [US1] `src/test/java/com/example/my_web_app/controller/PublicTrialControllerTest.java` に未ログインの HOME・詳細・結果表示テストを作成し、投稿者ユーザー名が表示されないこと、0票で指定文言とグラフ非表示、1票以上で3択の票数・割合・グラフ表示を確認する。
 
 ### 実装
