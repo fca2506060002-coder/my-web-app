@@ -14,6 +14,8 @@ public class SecurityConfiguration {
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http
 				.authorizeHttpRequests(authorize -> authorize
+						.requestMatchers(HttpMethod.GET, "/css/**", "/js/**")
+						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/", "/trials/newest", "/trials/*/results")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/trials/new")

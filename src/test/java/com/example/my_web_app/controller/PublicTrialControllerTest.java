@@ -70,6 +70,20 @@ class PublicTrialControllerTest {
 	}
 
 	@Test
+	void anonymousVisitorCanLoadApplicationStylesheet() throws Exception {
+		mockMvc.perform(get("/css/application.css").with(anonymous()))
+				.andExpect(status().isOk())
+				.andExpect(unauthenticated());
+	}
+
+	@Test
+	void anonymousVisitorCanLoadHomeScript() throws Exception {
+		mockMvc.perform(get("/js/home.js").with(anonymous()))
+				.andExpect(status().isOk())
+				.andExpect(unauthenticated());
+	}
+
+	@Test
 	void anonymousVisitorCanViewTrialDetailsWithoutAuthorUsername() throws Exception {
 		long authorId = createUser("detail-private-author");
 		long trialId = createTrial(

@@ -2,20 +2,21 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
 <body>
-<section th:fragment="content" aria-labelledby="home-heading">
+<section class="page-card home-page" th:fragment="content" aria-labelledby="home-heading">
     <h1 id="home-heading">新着の裁判</h1>
 
-    <p th:if="${#lists.isEmpty(trials)}">裁判はまだ投稿されていません。</p>
+    <p class="empty-state" th:if="${#lists.isEmpty(trials)}">裁判はまだ投稿されていません。</p>
 
     <div th:replace="~{fragments/trial-list :: trialList(${trials}, ${nextCreatedAt}, ${nextId}, ${hasMore})}">
         <ul id="trial-list"></ul>
     </div>
 
     <button id="load-more"
+            class="button button-primary"
             type="button"
             aria-controls="trial-list"
             th:if="${hasMore}">もっと見る</button>
-    <p id="trial-list-status" role="status" aria-live="polite"></p>
+    <p id="trial-list-status" class="status-message" role="status" aria-live="polite"></p>
 
     <script th:src="@{/js/home.js}" defer></script>
 </section>

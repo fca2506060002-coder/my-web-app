@@ -2,7 +2,7 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
 <body>
-<article th:fragment="content" aria-labelledby="trial-title">
+<article class="page-card detail-page" th:fragment="content" aria-labelledby="trial-title">
     <h1 id="trial-title" th:text="${trial.title}">裁判のタイトル</h1>
 
     <p>
@@ -10,26 +10,26 @@
         <time th:datetime="${trial.createdAt}" th:text="${trial.createdAt}">投稿日</time>
     </p>
 
-    <section aria-labelledby="situation-heading">
+    <section class="content-panel" aria-labelledby="situation-heading">
         <h2 id="situation-heading">事件の状況</h2>
         <p th:text="${trial.situation}">事件の状況説明</p>
     </section>
 
-    <section aria-labelledby="claim-a-heading">
+    <section class="content-panel claim-panel" aria-labelledby="claim-a-heading">
         <h2 id="claim-a-heading">A側の主張</h2>
         <p th:text="${trial.claimA}">A側の主張</p>
     </section>
 
-    <section aria-labelledby="claim-b-heading">
+    <section class="content-panel claim-panel" aria-labelledby="claim-b-heading">
         <h2 id="claim-b-heading">B側の主張</h2>
         <p th:text="${trial.claimB}">B側の主張</p>
     </section>
 
     <p>いいね数: <span th:text="${trial.likeCount}">0</span></p>
     <p>
-        <a th:href="@{/trials/{id}/results(id=${trial.id})}">投票結果を見る</a>
+        <a class="button button-primary" th:href="@{/trials/{id}/results(id=${trial.id})}">投票結果を見る</a>
     </p>
-    <p><a th:href="@{/}">HOMEへ戻る</a></p>
+    <p><a class="button button-secondary" th:href="@{/}">HOMEへ戻る</a></p>
 </article>
 </body>
 </html>

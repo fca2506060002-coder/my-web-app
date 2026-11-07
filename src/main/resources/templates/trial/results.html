@@ -2,11 +2,11 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
 <body>
-<section th:fragment="content" aria-labelledby="results-heading">
+<section class="page-card results-page" th:fragment="content" aria-labelledby="results-heading">
     <h1 id="results-heading">投票結果</h1>
     <p>投票総数: <span th:text="${results.totalVotes}">0</span>票</p>
 
-    <p th:unless="${showChart}" role="status" th:text="${noVotesMessage}">
+    <p class="empty-state" th:unless="${showChart}" role="status" th:text="${noVotesMessage}">
         まだ投票がありません
     </p>
 
@@ -48,7 +48,7 @@
         </div>
     </div>
 
-    <p><a th:href="@{/}">HOMEへ戻る</a></p>
+    <p><a class="button button-secondary" th:href="@{/}">HOMEへ戻る</a></p>
 </section>
 </body>
 </html>
