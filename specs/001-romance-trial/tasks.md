@@ -87,7 +87,7 @@
 
 ### テスト
 
-- [ ] T032 [P] [US3] `src/test/java/com/example/my_web_app/service/VotingServiceTest.java` に3選択肢の受理、同一ユーザーの再投票で選択変更、投稿者本人の投票禁止、未知の選択肢拒否、複数同時要求でも一ユーザー一裁判一票のテストを作成する。
+- [X] T032 [P] [US3] `VotingServiceTest.java` に3選択肢の受理、再投票、投稿者本人の投票禁止、不正選択肢拒否のService単体テストを作成し、`VoteConcurrencyIntegrationTest.java` にPostgreSQLの再投票・同時投票・一ユーザー一裁判一票のテストを作成する。
 - [ ] T033 [P] [US3] `src/test/java/com/example/my_web_app/controller/VotingControllerTest.java` に未ログイン POST 拒否、CSRF 不備拒否、認証済み投票の結果画面遷移、本人投稿への投票拒否を MockMvc で検証する。
 
 ### 実装
