@@ -31,6 +31,12 @@ public class TrialQueryService {
 		return trialRepository.findTrialDetailById(trialId);
 	}
 
+	public boolean isTrialAuthor(long trialId, long userId) {
+		return trialRepository.findAuthorIdByTrialId(trialId)
+				.filter(authorId -> authorId == userId)
+				.isPresent();
+	}
+
 	public Optional<TrialResults> findTrialResults(long trialId) {
 		if (trialRepository.findTrialDetailById(trialId).isEmpty()) {
 			return Optional.empty();

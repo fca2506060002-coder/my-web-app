@@ -13,10 +13,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import com.example.my_web_app.service.DatabaseUserDetailsService.UserPrincipal;
+
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -96,7 +99,45 @@ class PublicTrialControllerTest {
 				.andExpect(content().string(containsString("裁判詳細の状況説明")))
 				.andExpect(content().string(containsString("A側の具体的な主張")))
 				.andExpect(content().string(containsString("B側の具体的な主張")))
+				.andExpect(xpath("//*[@data-testid='vote-form']").doesNotExist())
+				.andExpect(xpath("//*[@data-testid='vote-results-link']/@href")
+						.string("/trials/" + trialId + "/results"))
 				.andExpect(content().string(not(containsString("detail-private-author"))));
+	}
+
+	@Test
+	void authenticatedNonAuthorCanVoteAndSeeTheResultsLink() throws Exception {
+		long authorId = createUser("detail-author");
+		long voterId = createUser("detail-voter");
+		long trialId = createTrial(authorId, "投票できる裁判", "状況", "Aの主張", "Bの主張");
+		UserPrincipal voter = new UserPrincipal(
+				voterId, "detail-voter", "detail-voter", "test-password-hash");
+
+		mockMvc.perform(get("/trials/{id}", trialId).with(user(voter)))
+				.andExpect(status().isOk())
+				.andExpect(xpath("//*[@data-testid='vote-form']").exists())
+				.andExpect(xpath("//*[@data-testid='vote-form']//input[@name='choice']").nodeCount(3))
+				.andExpect(xpath("//*[@data-testid='vote-form']//input[@name='_csrf']").exists())
+				.andExpect(xpath("//*[@data-testid='vote-results-link']/@href")
+						.string("/trials/" + trialId + "/results"))
+				.andExpect(content().string(containsString("Aが悪い")))
+				.andExpect(content().string(containsString("Bが悪い")))
+				.andExpect(content().string(containsString("どちらも悪くない")));
+	}
+
+	@Test
+	void trialAuthorDoesNotSeeVoteFormAndCanSeeTheResultsLink() throws Exception {
+		long authorId = createUser("detail-own-author");
+		long trialId = createTrial(authorId, "自分の裁判", "状況", "Aの主張", "Bの主張");
+		UserPrincipal author = new UserPrincipal(
+				authorId, "detail-own-author", "detail-own-author", "test-password-hash");
+
+		mockMvc.perform(get("/trials/{id}", trialId).with(user(author)))
+				.andExpect(status().isOk())
+				.andExpect(xpath("//*[@data-testid='vote-form']").doesNotExist())
+				.andExpect(xpath("//*[@data-testid='vote-results-link']/@href")
+						.string("/trials/" + trialId + "/results"))
+				.andExpect(content().string(containsString("あなたの裁判です。投票はできません。")));
 	}
 
 	@Test

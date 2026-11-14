@@ -145,6 +145,22 @@ class VotingControllerTest {
 	}
 
 	@Test
+	void rejectsInvalidChoiceWithoutRecordingAVote() throws Exception {
+		doThrow(new IllegalArgumentException("Invalid choice."))
+				.when(votingService).vote(voterId, trialId, "INVALID");
+
+		mockMvc.perform(post("/trials/{id}/vote", trialId)
+						.accept(MediaType.TEXT_HTML)
+						.with(user(voter))
+						.with(csrf())
+						.param("choice", "INVALID"))
+				.andExpect(status().isBadRequest());
+
+		verify(votingService).vote(voterId, trialId, "INVALID");
+		assertThat(countVotes()).isZero();
+	}
+
+	@Test
 	void rendersExistingForbiddenErrorWhenAuthorAttemptsToVote() throws Exception {
 		doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN))
 				.when(votingService).vote(authorId, trialId, "A_BAD");
@@ -159,6 +175,22 @@ class VotingControllerTest {
 						"要求を処理できませんでした。入力内容を確認してください。")));
 
 		verify(votingService).vote(authorId, trialId, "A_BAD");
+		assertThat(countVotes()).isZero();
+	}
+
+	@Test
+	void returnsNotFoundWhenVotingForUnknownTrial() throws Exception {
+		doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
+				.when(votingService).vote(voterId, Long.MAX_VALUE, "A_BAD");
+
+		mockMvc.perform(post("/trials/{id}/vote", Long.MAX_VALUE)
+						.accept(MediaType.TEXT_HTML)
+						.with(user(voter))
+						.with(csrf())
+						.param("choice", "A_BAD"))
+				.andExpect(status().isNotFound());
+
+		verify(votingService).vote(voterId, Long.MAX_VALUE, "A_BAD");
 		assertThat(countVotes()).isZero();
 	}
 
