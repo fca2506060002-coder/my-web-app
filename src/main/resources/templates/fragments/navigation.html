@@ -1,0 +1,11 @@
+<nav xmlns:th="http://www.thymeleaf.org"
+     th:fragment="navigation(isAuthenticated)" aria-label="メインナビゲーション">
+    <a th:href="@{/}">ホーム</a>
+    <a th:if="${isAuthenticated}" th:href="@{/trials/new}">裁判を投稿</a>
+    <a th:if="${isAuthenticated}" th:href="@{/me}">マイページ</a>
+    <a th:unless="${isAuthenticated}" th:href="@{/login}">ログイン</a>
+    <a th:unless="${isAuthenticated}" th:href="@{/register}">会員登録</a>
+    <form th:if="${isAuthenticated}" th:action="@{/logout}" method="post">
+        <button type="submit">ログアウト</button>
+    </form>
+</nav>

@@ -25,6 +25,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -70,7 +71,9 @@ class AuthenticationAndSubmissionControllerTest {
 		mockMvc.perform(get("/register").accept(MediaType.TEXT_HTML).with(anonymous()))
 				.andExpect(status().isOk());
 		mockMvc.perform(get("/login").accept(MediaType.TEXT_HTML).with(anonymous()))
-				.andExpect(status().isOk());
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("ログイン")))
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("ログアウト"))));
 	}
 
 	@Test
@@ -167,6 +170,9 @@ class AuthenticationAndSubmissionControllerTest {
 	void trialFormWarnsAgainstPostingPersonallyIdentifyingInformation() throws Exception {
 		mockMvc.perform(get("/trials/new").accept(MediaType.TEXT_HTML).with(user("form-user")))
 				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("ログアウト")))
+				.andExpect(content().string(containsString("name=\"_csrf\"")))
+				.andExpect(content().string(containsString("action=\"/logout\"")))
 				.andExpect(content().string(containsString(
 						"実名・住所・電話番号・連絡先など、個人を特定できる情報を書かないでください")));
 	}
@@ -231,9 +237,18 @@ class AuthenticationAndSubmissionControllerTest {
 						.accept(MediaType.TEXT_HTML)
 						.session(session)
 						.with(csrf()))
-				.andExpect(status().is3xxRedirection());
+				.andExpect(status().is3xxRedirection())
+				.andExpect(unauthenticated());
 
 		assertThat(session.isInvalid()).isTrue();
+		mockMvc.perform(get("/trials/new").accept(MediaType.TEXT_HTML).session(session))
+				.andExpect(status().is3xxRedirection());
+	}
+
+	@Test
+	void logoutPostWithoutCsrfTokenIsRejected() throws Exception {
+		mockMvc.perform(post("/logout").with(user("logout-user")))
+				.andExpect(status().isForbidden());
 	}
 
 	@Test

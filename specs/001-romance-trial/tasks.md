@@ -75,7 +75,7 @@
 - [X] T028 [US2] `src/main/java/com/example/my_web_app/service/TrialSubmissionService.java` にサーバー側入力再検証と認証ユーザーを投稿者に設定した作成処理を実装する。画面の入力チェックを回避した必須漏れ・空白のみ・文字数超過を作成前に拒否する。
 - [X] T029 [US2] `src/main/java/com/example/my_web_app/controller/AuthenticationController.java` と `src/main/resources/templates/auth/register.html`、`src/main/resources/templates/auth/login.html` を作成し、登録フォーム・ログイン画面・重複名と入力エラーを日本語で表示する。認証失敗でアカウントの有無を明かさない。
 - [X] T030 [US2] `src/main/java/com/example/my_web_app/controller/TrialSubmissionController.java` と `src/main/resources/templates/trial/new.html` を作成し、認証必須の投稿画面、個人情報を記載しない注意文、CSRF 付き POST、成功後の詳細遷移を実装する。編集・報告フォームを追加しない。
-- [ ] T031 [US2] `src/main/resources/templates/fragments/navigation.html` と `src/main/resources/templates/fragments/layout.html` にログイン中のユーザー向けログアウトフォームを追加し、ログアウトは CSRF トークン付き POST とする。
+- [X] T031 [US2] `src/main/resources/templates/fragments/navigation.html` と `src/main/resources/templates/fragments/layout.html` にログイン中のユーザー向けログアウトフォームを追加し、ログアウトは CSRF トークン付き POST とする。
 
 **完了確認**: 登録・ログイン・投稿が正常に動作し、平文パスワードが保存されず、未ログイン投稿・重複ユーザー・不正入力・CSRF 不備が拒否される。
 

@@ -94,6 +94,25 @@ nav form {
     margin: 0;
 }
 
+nav button {
+    min-height: auto;
+    padding: 0;
+    color: #17436f;
+    font-weight: 600;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+
+nav button:hover {
+    color: var(--color-burgundy);
+    background: transparent;
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+}
+
 #main-content {
     width: min(54rem, calc(100% - 2rem));
     min-width: 0;
