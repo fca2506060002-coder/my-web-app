@@ -92,7 +92,7 @@
 
 ### 実装
 
-- [ ] T034 [US3] `src/main/resources/db/migration/V2__index_vote_results.sql` に裁判別の投票集計用インデックスを追加し、`trial_id` と `choice` による3択集計を支える。V1 の複合主キーと重複する不要なインデックスを追加しない。
+- [X] T034 [US3] `src/main/resources/db/migration/V2__index_vote_results.sql` に裁判別の投票集計用インデックスを追加し、`trial_id` と `choice` による3択集計を支える。V1 の複合主キーと重複する不要なインデックスを追加しない。
 - [ ] T035 [US3] `src/main/java/com/example/my_web_app/repository/VoteRepository.java` に `(user_id, trial_id)` を一意キーとした初回投票追加・選択値更新・3択の集計 SQL を `JdbcTemplate` で実装し、SQL を文字列連結しない。
 - [ ] T036 [US3] `src/main/java/com/example/my_web_app/service/VotingService.java` に認証済み利用者と投稿者の照合、許可された3値の検証、投票の挿入または更新、結果集計を実装する。本人投票と不正値は書き込み前に拒否する。
 - [ ] T037 [US3] `src/main/java/com/example/my_web_app/controller/VotingController.java` と `src/main/resources/templates/trial/detail.html` を更新し、認証済みの非投稿者に限って CSRF 付き投票 POST フォームを表示し、未投票でも結果リンクを表示する。
