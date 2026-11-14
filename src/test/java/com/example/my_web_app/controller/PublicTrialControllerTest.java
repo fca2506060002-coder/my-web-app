@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -15,14 +16,18 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 import com.example.my_web_app.service.DatabaseUserDetailsService.UserPrincipal;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.xpath;
@@ -123,6 +128,34 @@ class PublicTrialControllerTest {
 				.andExpect(content().string(containsString("Aが悪い")))
 				.andExpect(content().string(containsString("Bが悪い")))
 				.andExpect(content().string(containsString("どちらも悪くない")));
+	}
+
+	@Test
+	void newlyRegisteredUserSeesVoteFormForAnotherUsersTrial() throws Exception {
+		long authorId = createUser("registered-detail-author");
+		long trialId = createTrial(authorId, "別ユーザーの裁判", "状況", "Aの主張", "Bの主張");
+
+		var registration = mockMvc.perform(post("/register")
+						.with(csrf())
+						.param("username", "registered-detail-voter")
+						.param("password", "Passw0rd!"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(authenticated())
+				.andReturn();
+		MockHttpSession session = (MockHttpSession) registration.getRequest().getSession(false);
+		assertThat(session).isNotNull();
+		long voterId = jdbcTemplate.queryForObject(
+				"SELECT id FROM users WHERE username_normalized = ?",
+				Long.class,
+				"registered-detail-voter");
+		assertThat(voterId).isNotEqualTo(authorId);
+
+		mockMvc.perform(get("/trials/{id}", trialId).session(session))
+				.andExpect(status().isOk())
+				.andExpect(xpath("//*[@data-testid='vote-form']").exists())
+				.andExpect(xpath("//*[@data-testid='vote-form']//input[@name='choice']").nodeCount(3))
+				.andExpect(xpath("//*[@data-testid='vote-results-link']/@href")
+						.string("/trials/" + trialId + "/results"));
 	}
 
 	@Test
