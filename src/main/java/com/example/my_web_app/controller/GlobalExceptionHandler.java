@@ -22,6 +22,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 
+import com.example.my_web_app.service.AuthorVoteForbiddenException;
+
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -70,6 +72,14 @@ public class GlobalExceptionHandler {
                     "要求を処理できませんでした。入力内容を確認してください。");
         }
         return createUnexpectedErrorPage();
+    }
+
+    @ExceptionHandler(AuthorVoteForbiddenException.class)
+    public ModelAndView handleAuthorVoteForbidden(AuthorVoteForbiddenException ignored) {
+        return createErrorPage(
+                HttpStatus.FORBIDDEN,
+                "投票できません",
+                "自分の裁判には投票できません。");
     }
 
     @ExceptionHandler(Exception.class)

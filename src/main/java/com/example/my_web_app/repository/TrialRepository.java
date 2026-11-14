@@ -51,6 +51,12 @@ public class TrialRepository {
 			WHERE t.id = ?
 			""";
 
+	private static final String FIND_TRIAL_AUTHOR_ID_BY_ID_SQL = """
+			SELECT author_id
+			FROM trials
+			WHERE id = ?
+			""";
+
 	private static final String FIND_TRIAL_VOTE_COUNTS_SQL = """
 			SELECT COUNT(*) AS total_votes,
 			       COUNT(*) FILTER (WHERE choice = 'A_BAD') AS a_bad_votes,
@@ -118,6 +124,15 @@ public class TrialRepository {
 
 	public Optional<TrialDetail> findTrialDetailById(long trialId) {
 		return jdbcTemplate.query(FIND_TRIAL_DETAIL_BY_ID_SQL, TRIAL_DETAIL_ROW_MAPPER, trialId)
+				.stream()
+				.findFirst();
+	}
+
+	public Optional<Long> findAuthorIdByTrialId(long trialId) {
+		return jdbcTemplate.query(
+						FIND_TRIAL_AUTHOR_ID_BY_ID_SQL,
+						(resultSet, rowNumber) -> resultSet.getLong("author_id"),
+						trialId)
 				.stream()
 				.findFirst();
 	}

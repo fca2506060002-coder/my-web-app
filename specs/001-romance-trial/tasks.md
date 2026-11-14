@@ -94,7 +94,7 @@
 
 - [X] T034 [US3] `src/main/resources/db/migration/V2__index_vote_results.sql` に裁判別の投票集計用インデックスを追加し、`trial_id` と `choice` による3択集計を支える。V1 の複合主キーと重複する不要なインデックスを追加しない。
 - [X] T035 [US3] `src/main/java/com/example/my_web_app/repository/VoteRepository.java` に `(user_id, trial_id)` 主キーを使う `JdbcTemplate` UPSERT を実装する。投票結果の3択集計は既存の `TrialRepository` / `TrialQueryService` を再利用し、重複実装しない。
-- [ ] T036 [US3] `src/main/java/com/example/my_web_app/service/VotingService.java` に認証済み利用者と投稿者の照合、許可された3値の検証、投票の挿入または更新、結果集計を実装する。本人投票と不正値は書き込み前に拒否する。
+- [X] T036 [US3] `src/main/java/com/example/my_web_app/service/VotingService.java` に認証済み利用者と投稿者の照合、許可された3値の検証、投票の挿入または更新、結果集計を実装する。本人投票と不正値は書き込み前に拒否する。
 - [ ] T037 [US3] `src/main/java/com/example/my_web_app/controller/VotingController.java` と `src/main/resources/templates/trial/detail.html` を更新し、認証済みの非投稿者に限って CSRF 付き投票 POST フォームを表示し、未投票でも結果リンクを表示する。
 
 **完了確認**: 投票の初回作成・選択変更・集計ができ、投稿者本人、未ログイン、CSRF 不足、不正選択肢が拒否され、票の重複がない。

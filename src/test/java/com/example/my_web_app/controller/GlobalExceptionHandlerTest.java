@@ -7,6 +7,8 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.example.my_web_app.service.AuthorVoteForbiddenException;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class GlobalExceptionHandlerTest {
@@ -37,6 +39,15 @@ class GlobalExceptionHandlerTest {
         assertThat(result.getModel().values())
                 .contains("お探しの裁判は見つかりませんでした。")
                 .doesNotContain("internal SQL details");
+    }
+
+    @Test
+    void authorVoteDenialReturnsForbiddenPageWithSafeMessage() {
+        ModelAndView result = handler.handleAuthorVoteForbidden(new AuthorVoteForbiddenException());
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getViewName()).isEqualTo("error");
+        assertThat(result.getModel().values()).contains("自分の裁判には投票できません。");
     }
 
     @Test

@@ -92,6 +92,23 @@ class VotingServiceTest {
 				Arguments.of((String) null));
 	}
 
+	@ParameterizedTest
+	@MethodSource("invalidIdentifiers")
+	void rejectsInvalidUserOrTrialIdWithoutAccessingRepositories(long userId, long trialId) {
+		assertThatThrownBy(() -> votingService.vote(userId, trialId, "A_BAD"))
+				.isInstanceOf(IllegalArgumentException.class);
+
+		verifyNoInteractions(trialRepository, voteRepository);
+	}
+
+	private static Stream<Arguments> invalidIdentifiers() {
+		return Stream.of(
+				Arguments.of(0L, TRIAL_ID),
+				Arguments.of(-1L, TRIAL_ID),
+				Arguments.of(VOTER_ID, 0L),
+				Arguments.of(VOTER_ID, -1L));
+	}
+
 	private void stubTrialAuthor(long trialAuthorId) {
 		when(trialRepository.findAuthorIdByTrialId(TRIAL_ID)).thenReturn(Optional.of(trialAuthorId));
 	}

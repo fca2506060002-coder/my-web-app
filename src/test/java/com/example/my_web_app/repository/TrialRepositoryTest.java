@@ -93,6 +93,15 @@ class TrialRepositoryTest {
 	}
 
 	@Test
+	void findsTrialAuthorIdAndReturnsEmptyForUnknownTrial() {
+		long trialId = trialRepository.saveTrial(
+				authorId, "title", "situation", "claim A", "claim B");
+
+		assertThat(trialRepository.findAuthorIdByTrialId(trialId)).contains(authorId);
+		assertThat(trialRepository.findAuthorIdByTrialId(Long.MAX_VALUE)).isEmpty();
+	}
+
+	@Test
 	void savesTrialUsingParameterizedValuesAndReturnsGeneratedId() {
 		String title = "A's claim'); DROP TABLE users; --";
 
