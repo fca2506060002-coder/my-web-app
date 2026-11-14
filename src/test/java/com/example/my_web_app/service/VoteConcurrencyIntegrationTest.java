@@ -22,6 +22,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import com.example.my_web_app.repository.TrialRepository;
+import com.example.my_web_app.repository.VoteRepository;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class VoteConcurrencyIntegrationTest {
@@ -37,6 +40,8 @@ class VoteConcurrencyIntegrationTest {
 
 	private long voterId;
 	private long trialId;
+	private VoteRepository voteRepository;
+	private TrialRepository trialRepository;
 
 	@BeforeAll
 	static void migrateEmptyPostgreSqlDatabase() {
@@ -59,6 +64,8 @@ class VoteConcurrencyIntegrationTest {
 	@BeforeEach
 	void clearTablesAndCreateTrial() {
 		jdbcTemplate.execute("TRUNCATE TABLE votes, likes, trials, users RESTART IDENTITY CASCADE");
+		voteRepository = new VoteRepository(jdbcTemplate);
+		trialRepository = new TrialRepository(jdbcTemplate);
 		long authorId = createUser("test-author");
 		voterId = createUser("test-voter");
 		trialId = createTrial(authorId);
@@ -80,7 +87,7 @@ class VoteConcurrencyIntegrationTest {
 						if (!start.await(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
 							throw new IllegalStateException("Timed out waiting for concurrent vote start.");
 						}
-						return upsertVote(voterId, trialId, choice);
+						return voteRepository.upsertVote(voterId, trialId, choice);
 					}))
 					.toList();
 
@@ -104,32 +111,56 @@ class VoteConcurrencyIntegrationTest {
 
 	@Test
 	void reVotingChangesChoiceWithoutIncreasingVoteCount() {
-		assertThat(upsertVote(voterId, trialId, "A_BAD")).isEqualTo(1);
-		assertThat(upsertVote(voterId, trialId, "NEITHER")).isEqualTo(1);
+		assertThat(voteRepository.upsertVote(voterId, trialId, "A_BAD")).isEqualTo(1);
+		assertThat(countVotesForVoter()).isEqualTo(1);
+		jdbcTemplate.update(
+				"UPDATE votes SET updated_at = TIMESTAMPTZ '2000-01-01 00:00:00+00' WHERE user_id = ? AND trial_id = ?",
+				voterId,
+				trialId);
+		assertThat(voteRepository.upsertVote(voterId, trialId, "NEITHER")).isEqualTo(1);
 
 		assertThat(findVoterChoice()).isEqualTo("NEITHER");
 		assertThat(countVotesForTrial()).isEqualTo(1);
+		assertThat(jdbcTemplate.queryForObject(
+				"SELECT updated_at > TIMESTAMPTZ '2000-01-01 00:00:00+00' FROM votes WHERE user_id = ? AND trial_id = ?",
+				Boolean.class,
+				voterId,
+				trialId)).isTrue();
+	}
+
+	@Test
+	void keepsVotesFromDifferentUsersAsSeparateRows() {
+		long secondVoterId = createUser("second-voter");
+
+		assertThat(voteRepository.upsertVote(voterId, trialId, "A_BAD")).isEqualTo(1);
+		assertThat(voteRepository.upsertVote(secondVoterId, trialId, "B_BAD")).isEqualTo(1);
+
+		assertThat(countVotesForTrial()).isEqualTo(2);
+	}
+
+	@Test
+	void aggregatesAllChoicesAndReturnsZeroCountsWhenThereAreNoVotes() {
+		assertThat(trialRepository.findVoteCountsByTrialId(trialId))
+				.isEqualTo(new TrialRepository.VoteCounts(0, 0, 0, 0));
+
+		voteRepository.upsertVote(voterId, trialId, "A_BAD");
+		voteRepository.upsertVote(createUser("second-voter"), trialId, "B_BAD");
+		voteRepository.upsertVote(createUser("third-voter"), trialId, "B_BAD");
+
+		assertThat(trialRepository.findVoteCountsByTrialId(trialId))
+				.isEqualTo(new TrialRepository.VoteCounts(3, 1, 2, 0));
 	}
 
 	@ParameterizedTest
 	@MethodSource("validChoices")
 	void databaseAcceptsEachChoiceDefinedByTheSchema(String choice) {
-		assertThat(upsertVote(voterId, trialId, choice)).isEqualTo(1);
+		assertThat(voteRepository.upsertVote(voterId, trialId, choice)).isEqualTo(1);
 		assertThat(findVoterChoice()).isEqualTo(choice);
 		assertThat(countVotesForVoter()).isEqualTo(1);
 	}
 
 	private static Stream<Arguments> validChoices() {
 		return VALID_CHOICES.stream().map(Arguments::of);
-	}
-
-	private int upsertVote(long userId, long targetTrialId, String choice) {
-		return jdbcTemplate.update("""
-				INSERT INTO votes (user_id, trial_id, choice)
-				VALUES (?, ?, ?)
-				ON CONFLICT (user_id, trial_id)
-				DO UPDATE SET choice = EXCLUDED.choice, updated_at = CURRENT_TIMESTAMP
-				""", userId, targetTrialId, choice);
 	}
 
 	private int countVotesForVoter() {
