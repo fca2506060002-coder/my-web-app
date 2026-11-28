@@ -57,6 +57,21 @@ public class TrialRepository {
 			WHERE id = ?
 			""";
 
+	private static final String FIND_TRIALS_BY_AUTHOR_ID_SQL = """
+			SELECT t.id,
+			       t.title,
+			       t.created_at,
+			       (SELECT COUNT(*) FROM likes l WHERE l.trial_id = t.id) AS like_count
+			FROM trials t
+			WHERE t.author_id = ?
+			ORDER BY t.created_at DESC, t.id DESC
+			""";
+
+	private static final String DELETE_TRIAL_BY_ID_AND_AUTHOR_ID_SQL = """
+			DELETE FROM trials
+			WHERE id = ? AND author_id = ?
+			""";
+
 	private static final String FIND_TRIAL_VOTE_COUNTS_SQL = """
 			SELECT COUNT(*) AS total_votes,
 			       COUNT(*) FILTER (WHERE choice = 'A_BAD') AS a_bad_votes,
@@ -135,6 +150,14 @@ public class TrialRepository {
 						trialId)
 				.stream()
 				.findFirst();
+	}
+
+	public List<TrialSummary> findTrialsByAuthorId(long authorId) {
+		return jdbcTemplate.query(FIND_TRIALS_BY_AUTHOR_ID_SQL, TRIAL_SUMMARY_ROW_MAPPER, authorId);
+	}
+
+	public boolean deleteTrialByIdAndAuthorId(long trialId, long authorId) {
+		return jdbcTemplate.update(DELETE_TRIAL_BY_ID_AND_AUTHOR_ID_SQL, trialId, authorId) == 1;
 	}
 
 	public VoteCounts findVoteCountsByTrialId(long trialId) {

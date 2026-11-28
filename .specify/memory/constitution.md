@@ -1,40 +1,40 @@
 <!--
-Sync Impact Report
-- Version change: 1.0.0 -> 1.1.0
-- Modified principles: none; Core Principles I-V are unchanged
-- Added sections: Code Quality and Object-Oriented Design under Additional Standards
-- Removed sections: none
-- Deferred items: none
+同期影響レポート
+- バージョン変更: 1.0.0 -> 1.1.0
+- 変更された原則: なし。基本原則I〜Vは変更なし
+- 追加セクション: 追加基準配下の「コード品質とオブジェクト指向設計」
+- 削除セクション: なし
+- 延期事項: なし
 -->
 
-# my-web-app Constitution
+# my-web-app憲章
 
-## Core Principles
+## 基本原則
 
-### I. User-Value First
-Every feature, fix, and operational change must solve a clearly identified user or business problem. We reject speculative work, scope inflation, and undocumented shortcuts when a simpler, user-visible change would satisfy the requirement with less risk.
+### I. ユーザー価値を最優先する
+すべての機能、修正、運用変更は、明確に特定されたユーザーまたは事業上の課題を解決しなければならない。よりシンプルなユーザー向け変更で要件を低リスクで満たせる場合は、推測に基づく作業、スコープの肥大化、文書化されていない迂回策を採用しない。
 
-### II. Secure and Trustworthy Delivery
-All code must be built with security as a default, not an afterthought. Secrets remain outside the repository, credentials are never checked in, authentication and authorization decisions are explicit, and input handling is validated before use.
+### II. 安全で信頼できる成果物を提供する
+すべてのコードは、セキュリティを後付けではなく初期から組み込む。機密情報はリポジトリ外に保管し、認証情報をコミットせず、認証・認可の判断を明示し、入力を使用前に検証する。
 
-### III. Test-First and Verified Change
-No behavior is considered complete until it is exercised by automated tests or an equivalent verification step. Changes must be validated in the smallest relevant scope, and regressions are resolved before merge.
+### III. テストファーストと検証済みの変更
+自動テストまたは同等の検証手順で動作確認が完了するまで、実装完了とはみなさない。変更は関係する最小範囲で検証し、マージ前に回帰を解消する。
 
-### IV. Maintainable Architecture
-The codebase must remain understandable, modular, and coherent. Responsibilities are separated by domain and layer, duplication is minimized when it would increase risk or maintenance cost, and complex logic must be documented at the point of use.
+### IV. 保守しやすいアーキテクチャ
+コードベースは理解しやすく、モジュール化され、一貫性を保つ。責務はドメインとレイヤーごとに分離し、リスクまたは保守コストを高める重複を最小限に抑え、複雑なロジックは使用箇所に文書を残す。
 
-### V. Observable, Measurable, and Iterative
-Production behavior must be inspectable through logs, metrics, clear error handling, and predictable deployment signals. We prefer small, reversible changes and use observed results to guide the next iteration rather than guessing.
+### V. 観測可能、測定可能、反復的に改善する
+本番環境の動作は、ログ、メトリクス、明確なエラー処理、予測可能なデプロイ結果によって確認できなければならない。小さく可逆的な変更を優先し、推測ではなく観測結果を次の改善に反映する。
 
-## Additional Standards
+## 追加基準
 
-This project uses the Java/Spring platform and must remain consistent with that architecture. New code must follow existing conventions for package structure, configuration, and dependency management; when a convention is unclear, the simplest maintainable design wins.
+このプロジェクトはJava/Springプラットフォームを使用し、そのアーキテクチャとの整合性を維持しなければならない。新しいコードは、既存のパッケージ構成、設定、依存関係管理の規約に従う。規約が不明な場合は、最も保守しやすいシンプルな設計を採用する。
 
-The repository must not contain secrets, local environment artifacts, or generated credentials. Configuration values that differ by environment must be externalized and documented. Any change that introduces or removes a dependency must justify the decision and keep the build reproducible.
+リポジトリには、機密情報、ローカル環境固有の成果物、生成された認証情報を含めてはならない。環境ごとに異なる設定値は外部化し、文書化する。依存関係を追加または削除する変更は、その判断を説明し、ビルドの再現性を維持しなければならない。
 
-User-facing functionality must be accessible, deterministic, and safe under invalid or unexpected input. Error messages must be clear without exposing internal implementation details, and non-trivial flows must include explicit validation and recovery paths.
+ユーザー向け機能は、アクセシブルで、決定的であり、不正または予期しない入力に対して安全でなければならない。エラーメッセージは、内部実装の詳細を公開せず明確にする。複雑な処理には、明示的な検証と復旧経路を含める。
 
-### Code Quality and Object-Oriented Design
+### コード品質とオブジェクト指向設計
 
 - Javaのオブジェクト指向を活用し、クラスごとの責任を明確にすること。
 - Controller、Service、Repositoryなどの役割を分離すること。
@@ -47,20 +47,20 @@ User-facing functionality must be accessible, deterministic, and safe under inva
 - 重要な業務ロジックは自動テストで検証できる構造にすること。
 - 既存の仕様・設計を尊重し、変更が必要な場合は関連文書も更新すること。
 
-## Development Workflow
+## 開発ワークフロー
 
-All work begins with a defined requirement or bug description. Implementation proceeds in small, reviewable increments, and each change must be traceable to its purpose in the repository history or issue tracking.
+すべての作業は、定義された要件またはバグの説明から開始する。実装は小さくレビュー可能な単位で進め、各変更の目的をリポジトリ履歴または課題管理から追跡できるようにする。
 
-Before merge, changes must be reviewed for correctness, security implications, and maintainability. The reviewer confirms that the work matches the requirement, that the tests or verification steps are adequate, and that the final state does not introduce avoidable complexity.
+マージ前に、変更の正確性、セキュリティへの影響、保守性をレビューする。レビュー担当者は、作業が要件に合致していること、テストまたは検証手順が十分であること、避けられる複雑性を最終状態に持ち込んでいないことを確認する。
 
-Deployment or release activities must be tied to validated builds, clear rollback awareness, and documented operational impact. No change may be marked complete solely because it compiles; it must also satisfy the relevant verification and review gates.
+デプロイまたはリリース作業は、検証済みビルド、明確なロールバック手順、文書化された運用影響と結び付ける。コンパイルできるだけでは完了とせず、関連する検証とレビューゲートを満たさなければならない。
 
-## Governance
+## ガバナンス
 
-This Constitution governs all project planning, implementation, and review decisions. It supersedes informal practices when those practices conflict with the rules below.
+この憲章は、プロジェクトの計画、実装、レビューに関するすべての判断を統制する。以下の規則と矛盾する非公式な慣行は、この憲章を優先する。
 
-Amendments require written rationale, an updated version number, and a review of the resulting impact on existing practices. Any policy change that alters required behavior must be communicated to the project team before enforcement.
+憲章の改定には、文書化された理由、更新されたバージョン番号、および既存の慣行への影響レビューが必要である。要求される動作を変更する方針変更は、適用前にプロジェクトチームへ周知する。
 
-Versioning follows semantic versioning: MAJOR for incompatible governance or principle changes, MINOR for new or materially expanded guidance, and PATCH for clarifications or non-semantic improvements. Compliance review checks whether work matches the principles in this document and whether newly introduced rules are enforced consistently.
+バージョン管理はセマンティックバージョニングに従う。互換性のないガバナンスまたは原則の変更はMAJOR、新規または実質的に拡張された指針はMINOR、明確化または意味上の変更を伴わない改善はPATCHとする。コンプライアンスレビューでは、作業がこの憲章の原則に一致していること、新しく導入された規則が一貫して適用されていることを確認する。
 
-**Version**: 1.1.0 | **Ratified**: 2026-10-24 | **Last Amended**: 2026-10-31
+**バージョン**: 1.1.0 | **制定日**: 2026-10-24 | **最終改定日**: 2026-10-31

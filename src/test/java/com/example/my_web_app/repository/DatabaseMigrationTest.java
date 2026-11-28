@@ -40,7 +40,7 @@ class DatabaseMigrationTest {
 				.locations("classpath:db/migration")
 				.load()
 				.migrate();
-		assertThat(result.migrationsExecuted).isEqualTo(2);
+		assertThat(result.migrationsExecuted).isEqualTo(3);
 	}
 
 	@AfterAll
@@ -54,7 +54,7 @@ class DatabaseMigrationTest {
 	}
 
 	@Test
-	void appliesBothMigrationsOnceAndCreatesExactlyFourTables() {
+	void appliesAllMigrationsOnceAndCreatesExactlyFourTables() {
 		assertThat(jdbcTemplate.queryForObject("SHOW server_version", String.class)).startsWith("17.");
 		assertThat(jdbcTemplate.queryForList("""
 				SELECT table_name
@@ -69,11 +69,16 @@ class DatabaseMigrationTest {
 				FROM flyway_schema_history
 				WHERE success = TRUE
 				ORDER BY installed_rank
-				""", String.class)).containsExactly("1", "2");
+				""", String.class)).containsExactly("1", "2", "3");
 		assertThat(jdbcTemplate.queryForObject("""
 				SELECT COUNT(*)
 				FROM flyway_schema_history
 				WHERE version = '1' AND success = TRUE
+				""", Integer.class)).isEqualTo(1);
+		assertThat(jdbcTemplate.queryForObject("""
+				SELECT COUNT(*)
+				FROM pg_indexes
+				WHERE schemaname = 'public' AND indexname = 'idx_likes_trial_id'
 				""", Integer.class)).isEqualTo(1);
 	}
 

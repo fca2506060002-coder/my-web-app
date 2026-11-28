@@ -26,6 +26,26 @@
     </section>
 
     <p>いいね数: <span th:text="${trial.likeCount}">0</span></p>
+    <form th:if="${isAuthor}"
+          th:action="@{/trials/{id}/delete(id=${trial.id})}"
+          method="post">
+        <button class="button button-secondary" type="submit">この裁判を削除する</button>
+    </form>
+    <section class="content-panel" th:if="${isAuthenticated and !isAuthor}"
+             aria-label="いいね操作">
+        <form th:if="${isLiked}"
+              th:action="@{/trials/{id}/like(id=${trial.id})}"
+              method="post">
+            <input type="hidden" name="liked" value="false" />
+            <button class="button button-secondary" type="submit">いいねを解除する</button>
+        </form>
+        <form th:if="${!isLiked}"
+              th:action="@{/trials/{id}/like(id=${trial.id})}"
+              method="post">
+            <input type="hidden" name="liked" value="true" />
+            <button class="button button-primary" type="submit">いいねする</button>
+        </form>
+    </section>
     <section class="content-panel" th:if="${isAuthenticated and !isAuthor}"
              aria-labelledby="vote-heading">
         <h2 id="vote-heading">投票する</h2>

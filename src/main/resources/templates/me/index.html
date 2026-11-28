@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
+<body>
+<section class="page-card" th:fragment="content" aria-labelledby="my-page-heading">
+    <h1 id="my-page-heading">マイページ</h1>
+    <p>ユーザー名: <span th:text="${myPage.username}">ユーザー名</span></p>
+    <h2>自分の裁判</h2>
+    <p th:if="${#lists.isEmpty(myPage.trials)}">投稿した裁判はありません。</p>
+    <ul th:unless="${#lists.isEmpty(myPage.trials)}">
+        <li th:each="trial : ${myPage.trials}">
+            <a th:href="@{/trials/{id}(id=${trial.id})}" th:text="${trial.title}">裁判のタイトル</a>
+        </li>
+    </ul>
+</section>
+</body>
+</html>

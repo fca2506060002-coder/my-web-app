@@ -29,6 +29,12 @@ public class UserRepository {
 			RETURNING id
 			""";
 
+	private static final String FIND_USERNAME_BY_ID_SQL = """
+			SELECT username
+			FROM users
+			WHERE id = ?
+			""";
+
 	private final JdbcTemplate jdbcTemplate;
 
 	public UserRepository(JdbcTemplate jdbcTemplate) {
@@ -51,6 +57,14 @@ public class UserRepository {
 								resultSet.getString("username_normalized"),
 								resultSet.getString("password_hash")),
 						normalizedUsername)
+				.stream()
+				.findFirst();
+	}
+
+	public Optional<String> findUsernameById(long userId) {
+		return jdbcTemplate.query(FIND_USERNAME_BY_ID_SQL,
+						(resultSet, rowNumber) -> resultSet.getString("username"),
+						userId)
 				.stream()
 				.findFirst();
 	}

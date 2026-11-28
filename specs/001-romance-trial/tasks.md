@@ -107,15 +107,15 @@
 
 ### テスト
 
-- [ ] T038 [P] [US4] `src/test/java/com/example/my_web_app/service/LikeServiceTest.java` にいいね目標状態の追加・解除・同じ要求の再送・同時追加・本人投稿拒否の正常系／異常系テストを作成する。
-- [ ] T039 [P] [US4] `src/test/java/com/example/my_web_app/controller/LikeControllerTest.java` に未ログイン拒否、CSRF 不備拒否、本人投稿への操作拒否、成功後の詳細画面遷移を MockMvc で検証する。
+- [X] T038 [P] [US4] `src/test/java/com/example/my_web_app/service/LikeServiceTest.java` にいいね目標状態の追加・解除・同じ要求の再送・同時追加・本人投稿拒否の正常系／異常系テストを作成する。
+- [X] T039 [P] [US4] `src/test/java/com/example/my_web_app/controller/LikeControllerTest.java` に未ログイン拒否、CSRF 不備拒否、本人投稿への操作拒否、成功後の詳細画面遷移を MockMvc で検証する。
 
 ### 実装
 
-- [ ] T040 [US4] `src/main/resources/db/migration/V3__index_trial_likes.sql` に裁判別のいいね件数取得用インデックスを追加し、`trial_id` 単独の件数集計を支える。V1 の複合主キーと重複する不要なインデックスを追加しない。
-- [ ] T041 [US4] `src/main/java/com/example/my_web_app/repository/LikeRepository.java` にいいね追加・削除・公開件数取得を `JdbcTemplate` で実装し、追加時の一意制約競合を安全に扱う。
-- [ ] T042 [US4] `src/main/java/com/example/my_web_app/service/LikeService.java` に認証ユーザーの裁判所有者確認と `liked=true/false` の目標状態反映を実装する。再送で二重反転させず、自分の投稿への変更を拒否する。
-- [ ] T043 [US4] `src/main/java/com/example/my_web_app/controller/LikeController.java` と `src/main/resources/templates/trial/detail.html` を更新し、ログイン中の非投稿者に現在状態に応じた CSRF 付きいいね／解除 POST を表示する。匿名画面には件数だけを表示する。
+- [X] T040 [US4] `src/main/resources/db/migration/V3__index_trial_likes.sql` に裁判別のいいね件数取得用インデックスを追加し、`trial_id` 単独の件数集計を支える。V1 の複合主キーと重複する不要なインデックスを追加しない。
+- [X] T041 [US4] `src/main/java/com/example/my_web_app/repository/LikeRepository.java` にいいね追加・削除・公開件数取得を `JdbcTemplate` で実装し、追加時の一意制約競合を安全に扱う。
+- [X] T042 [US4] `src/main/java/com/example/my_web_app/service/LikeService.java` に認証ユーザーの裁判所有者確認と `liked=true/false` の目標状態反映を実装する。再送で二重反転させず、自分の投稿への変更を拒否する。
+- [X] T043 [US4] `src/main/java/com/example/my_web_app/controller/LikeController.java` と `src/main/resources/templates/trial/detail.html` を更新し、ログイン中の非投稿者に現在状態に応じた CSRF 付きいいね／解除 POST を表示する。匿名画面には件数だけを表示する。
 
 **完了確認**: いいね付与・解除が公開件数に反映され、同じ要求を再送しても状態が変わらず、未ログイン・本人投稿の操作が拒否される。
 
@@ -127,15 +127,15 @@
 
 ### テスト
 
-- [ ] T044 [P] [US5] `src/test/java/com/example/my_web_app/service/MyPageAndDeletionServiceTest.java` に本人投稿一覧、他人の投稿が含まれないこと、本人削除成功、他者削除拒否、削除時に関連票・いいねが表示対象から除かれる正常系／異常系テストを作成する。
-- [ ] T045 [P] [US5] `src/test/java/com/example/my_web_app/controller/MyPageControllerTest.java` に未ログイン `/me` の拒否、ログイン中ユーザー名と投稿のみの表示、詳細リンク、他人の投稿削除拒否を MockMvc で検証する。
+- [X] T044 [P] [US5] `src/test/java/com/example/my_web_app/service/MyPageAndDeletionServiceTest.java` に本人投稿一覧、他人の投稿が含まれないこと、本人削除成功、他者削除拒否、削除時に関連票・いいねが表示対象から除かれる正常系／異常系テストを作成する。
+- [X] T045 [P] [US5] `src/test/java/com/example/my_web_app/controller/MyPageControllerTest.java` に未ログイン `/me` の拒否、ログイン中ユーザー名と投稿のみの表示、詳細リンク、他人の投稿削除拒否を MockMvc で検証する。
 
 ### 実装
 
-- [ ] T046 [US5] `src/main/java/com/example/my_web_app/repository/TrialRepository.java` に `author_id` を条件にしたマイページ用投稿取得と、投稿 ID・認証済み author ID を両方条件に含めた削除 SQL を追加する。クライアントの投稿者 ID を使わない。
-- [ ] T047 [US5] `src/main/java/com/example/my_web_app/service/MyPageService.java` に認証済みユーザー名・本人の投稿一覧の取得と本人所有の確認付き削除を実装し、削除時に V1 で定義した外部キー CASCADE で投票・いいねを除去する。
-- [ ] T048 [US5] `src/main/java/com/example/my_web_app/controller/MyPageController.java` と `src/main/resources/templates/me/index.html` を作成し、認証必須の `/me` でログインユーザー名と本人投稿だけを表示し、選択時に詳細へ移動させる。
-- [ ] T049 [US5] `src/main/resources/templates/trial/detail.html` に所有者本人にだけ CSRF 付き削除 POST フォームを表示し、編集画面や編集 POST を追加しない。削除後は `/me` に戻す。
+- [X] T046 [US5] `src/main/java/com/example/my_web_app/repository/TrialRepository.java` に `author_id` を条件にしたマイページ用投稿取得と、投稿 ID・認証済み author ID を両方条件に含めた削除 SQL を追加する。クライアントの投稿者 ID を使わない。
+- [X] T047 [US5] `src/main/java/com/example/my_web_app/service/MyPageService.java` に認証済みユーザー名・本人の投稿一覧の取得と本人所有の確認付き削除を実装し、削除時に V1 で定義した外部キー CASCADE で投票・いいねを除去する。
+- [X] T048 [US5] `src/main/java/com/example/my_web_app/controller/MyPageController.java` と `src/main/resources/templates/me/index.html` を作成し、認証必須の `/me` でログインユーザー名と本人投稿だけを表示し、選択時に詳細へ移動させる。
+- [X] T049 [US5] `src/main/resources/templates/trial/detail.html` に所有者本人にだけ CSRF 付き削除 POST フォームを表示し、編集画面や編集 POST を追加しない。削除後は `/me` に戻す。
 
 **完了確認**: マイページには本人の投稿だけが出て、投稿者本人の削除は成功し、他人・未ログインの削除は拒否される。削除した投稿、票、いいねは公開画面と集計から消える。
 

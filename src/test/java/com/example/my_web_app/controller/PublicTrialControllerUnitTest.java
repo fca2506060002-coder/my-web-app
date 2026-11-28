@@ -18,6 +18,7 @@ import org.springframework.web.servlet.View;
 import com.example.my_web_app.model.TrialDetail;
 import com.example.my_web_app.model.TrialResults;
 import com.example.my_web_app.model.TrialResults.ChoiceResult;
+import com.example.my_web_app.service.LikeService;
 import com.example.my_web_app.service.TrialQueryService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,12 +32,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PublicTrialControllerUnitTest {
 
 	private TrialQueryService trialQueryService;
+	private LikeService likeService;
 	private MockMvc mockMvc;
 
 	@BeforeEach
 	void setUp() {
 		trialQueryService = mock(TrialQueryService.class);
-		mockMvc = MockMvcBuilders.standaloneSetup(new PublicTrialController(trialQueryService))
+		likeService = mock(LikeService.class);
+		mockMvc = MockMvcBuilders.standaloneSetup(new PublicTrialController(trialQueryService, likeService))
 				.setControllerAdvice(new GlobalExceptionHandler())
 				.setViewResolvers((viewName, locale) -> new View() {
 					@Override
