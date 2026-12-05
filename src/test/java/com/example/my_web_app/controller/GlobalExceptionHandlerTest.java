@@ -51,6 +51,18 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void otherForbiddenOperationsExplainThatTheUserIsNotAuthorized() {
+        ModelAndView result = handler.handleResponseStatus(
+                new ResponseStatusException(HttpStatus.FORBIDDEN, "internal authorization detail"));
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getViewName()).isEqualTo("error");
+        assertThat(result.getModel().values())
+                .contains("この操作を行う権限がありません。")
+                .doesNotContain("internal authorization detail");
+    }
+
+    @Test
     void unexpectedErrorsReturnGenericServerErrorWithoutExceptionDetails() {
         ModelAndView result = handler.handleUnexpectedErrors(
                 new IllegalStateException("stack trace with password and SQL"));

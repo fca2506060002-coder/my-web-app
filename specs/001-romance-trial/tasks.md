@@ -143,12 +143,12 @@
 
 **目的**: 全ユーザーストーリーを連携し、セキュリティ・要件適合・開発手順を確認する。
 
-- [ ] T050 [P] `src/test/java/com/example/my_web_app/integration/AcceptanceFlowTest.java` に Testcontainers PostgreSQL 17 を使った登録→投稿→未ログイン閲覧→別会員の投票と変更→いいねと解除→本人削除のエンドツーエンドテストを作成する。正常系・境界値・禁止操作で DB 副作用がないことを確認する。
-- [ ] T051 [P] `src/test/java/com/example/my_web_app/security/WebSecurityRegressionTest.java` に CSRF 必須、Cookie セッション、未ログインの会員限定操作拒否、投稿者名の公開画面漏えいなし、フォーム入力の HTML エスケープ、パスワード平文保存なしの回帰テストを追加する。
-- [ ] T052 `specs/001-romance-trial/spec.md` と `specs/001-romance-trial/contracts/web-routes.md` を実画面・ルート・エラー応答に照合し、機能要件 FR-001〜FR-022 と受け入れシナリオを満たすことを確認する。報告受付と運営者による投稿確認・非公開機能が追加されていないことも確認する。
-- [ ] T053 `.\mvnw.cmd test` を実行し、失敗テストを修正して全自動テストを成功させる。PostgreSQL 結合テストを含め、テスト DB が開発 DB と分離されていることを確認する。
+- [X] T050 [P] `src/test/java/com/example/my_web_app/integration/AcceptanceFlowTest.java` に Testcontainers PostgreSQL 17 を使った登録→投稿→未ログイン閲覧→別会員の投票と変更→いいねと解除→本人削除のエンドツーエンドテストを作成する。正常系・境界値・禁止操作で DB 副作用がないことを確認する。
+- [X] T051 [P] `src/test/java/com/example/my_web_app/security/WebSecurityRegressionTest.java` に CSRF 必須、Cookie セッション、未ログインの会員限定操作拒否、投稿者名の公開画面漏えいなし、フォーム入力の HTML エスケープ、パスワード平文保存なしの回帰テストを追加する。
+- [X] T052 `specs/001-romance-trial/spec.md` と `specs/001-romance-trial/contracts/web-routes.md` を実画面・ルート・エラー応答に照合し、機能要件 FR-001〜FR-022 と受け入れシナリオを満たすことを確認する。報告受付と運営者による投稿確認・非公開機能が追加されていないことも確認する。
+- [X] T053 `.\mvnw.cmd test` を実行し、失敗テストを修正して全自動テストを成功させる。PostgreSQL 結合テストを含め、テスト DB が開発 DB と分離されていることを確認する。
 - [ ] T054 `specs/001-romance-trial/quickstart.md` の PowerShell 手順に従って Compose DB とアプリを起動し、新規 DB への Flyway 適用、正常系・異常系の手動受け入れ、SC-005の操作測定を実施する。初見参加者10名について、案内・援助なしで裁判詳細と投票結果の両方に到達できたかを記録し、10名中9名以上の到達で合格とする。投稿・投票に時間制限を設けず、所要時間を合否判定に含めない。終了手順を確認し、ローカルの秘密情報が Git 差分に含まれないことも確認する。
-- [ ] T055 `specs/001-romance-trial/quickstart.md` のSC-006測定手順に従い、Compose 内に専用のローカルDB `love_trial_measurement` を用意する。通常の開発DB・共有DB・本番DBを使わず、接続先DB名を検査する固定SQLで専用ユーザーの投稿を再生成し、固定本文・日時のテスト投稿が100件あることを確認する。その同一データセットと指定ブラウザー・端末・画面サイズ・ネットワーク条件でHOMEと裁判詳細を各20回計測する。各回の表示時間、画面種別、試行番号、DB名、データ件数、計測環境を記録し、全40回のうち38回以上が3秒以内ならSC-006合格とする。画面別の内訳も記録し、元のSC-006目標値は変更しない。
+- [X] T055 `specs/001-romance-trial/quickstart.md` のSC-006測定手順に従い、Compose 内に専用のローカルDB `love_trial_measurement` を用意する。通常の開発DB・共有DB・本番DBを使わず、接続先DB名を検査する固定SQLで専用ユーザーの投稿を再生成し、固定本文・日時のテスト投稿が100件あることを確認する。その同一データセットと指定ブラウザー・端末・画面サイズ・ネットワーク条件でHOMEと裁判詳細を各20回計測する。各回の表示時間、画面種別、試行番号、DB名、データ件数、計測環境を記録し、全40回のうち38回以上が3秒以内ならSC-006合格とする。画面別の内訳も記録し、元のSC-006目標値は変更しない。
 
 ## 依存関係と実行順序
 

@@ -5,14 +5,21 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
+import jakarta.validation.Valid;
+
+import com.example.my_web_app.model.CommentForm;
 import com.example.my_web_app.model.TrialDetail;
 import com.example.my_web_app.model.TrialResults;
 import com.example.my_web_app.service.DatabaseUserDetailsService.UserPrincipal;
+import com.example.my_web_app.service.CommentService;
 import com.example.my_web_app.service.LikeService;
 import com.example.my_web_app.service.TrialQueryService;
 
@@ -23,11 +30,14 @@ public class PublicTrialController {
 
 	private final TrialQueryService trialQueryService;
 	private final LikeService likeService;
+	private final CommentService commentService;
 
 	@Autowired
-	public PublicTrialController(TrialQueryService trialQueryService, LikeService likeService) {
+	public PublicTrialController(TrialQueryService trialQueryService, LikeService likeService,
+			CommentService commentService) {
 		this.trialQueryService = trialQueryService;
 		this.likeService = likeService;
+		this.commentService = commentService;
 	}
 
 	@GetMapping("/trials/{id}")
@@ -47,7 +57,32 @@ public class PublicTrialController {
 		modelAndView.addObject("isAuthenticated", isAuthenticated);
 		modelAndView.addObject("isAuthor", isAuthor);
 		modelAndView.addObject("isLiked", isLiked);
+		modelAndView.addObject("comments", commentService.findByTrialId(trialId));
+		modelAndView.addObject("commentForm", new CommentForm());
 		return modelAndView;
+	}
+
+	@PostMapping("/trials/{id}/comments")
+	public ModelAndView addComment(
+			@PathVariable("id") long trialId,
+			@Valid @ModelAttribute("commentForm") CommentForm form,
+			BindingResult bindingResult,
+			Authentication authentication) {
+		UserPrincipal userPrincipal = authenticatedUser(authentication);
+		if (userPrincipal == null) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+		}
+		TrialDetail trial = trialQueryService.findPublicTrialDetail(trialId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		if (bindingResult.hasErrors()) {
+			ModelAndView modelAndView = detail(trialId, authentication);
+			modelAndView.addObject("commentForm", form);
+			modelAndView.addObject(BindingResult.MODEL_KEY_PREFIX + "commentForm", bindingResult);
+			modelAndView.setStatus(HttpStatus.BAD_REQUEST);
+			return modelAndView;
+		}
+		commentService.addComment(trialId, userPrincipal.id(), form.getBody());
+		return new ModelAndView("redirect:/trials/" + trialId + "#comments");
 	}
 
 	@GetMapping("/trials/{id}/results")

@@ -19,6 +19,7 @@ import com.example.my_web_app.model.TrialDetail;
 import com.example.my_web_app.model.TrialResults;
 import com.example.my_web_app.model.TrialResults.ChoiceResult;
 import com.example.my_web_app.service.LikeService;
+import com.example.my_web_app.service.CommentService;
 import com.example.my_web_app.service.TrialQueryService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,7 +40,8 @@ class PublicTrialControllerUnitTest {
 	void setUp() {
 		trialQueryService = mock(TrialQueryService.class);
 		likeService = mock(LikeService.class);
-		mockMvc = MockMvcBuilders.standaloneSetup(new PublicTrialController(trialQueryService, likeService))
+		mockMvc = MockMvcBuilders.standaloneSetup(new PublicTrialController(
+				trialQueryService, likeService, mock(CommentService.class)))
 				.setControllerAdvice(new GlobalExceptionHandler())
 				.setViewResolvers((viewName, locale) -> new View() {
 					@Override

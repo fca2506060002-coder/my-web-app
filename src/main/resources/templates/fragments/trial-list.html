@@ -11,9 +11,9 @@
                    th:text="${trial.title}">裁判のタイトル</a>
             </h2>
             <p>
-                投稿日時:
-                <time th:datetime="${trial.createdAt}" th:text="${trial.createdAt}">
-                    投稿日時
+                投稿日:
+                <time th:datetime="${trial.createdAt}" th:text="${trial.createdDate}">
+                    投稿日
                 </time>
             </p>
             <p>いいね数: <span th:text="${trial.likeCount}">0</span></p>

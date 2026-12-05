@@ -3,7 +3,23 @@
       th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
 <body>
 <section class="page-card home-page" th:fragment="content" aria-labelledby="home-heading">
-    <h1 id="home-heading">新着の裁判</h1>
+    <div class="feed-heading">
+        <h1 id="home-heading">ホーム</h1>
+        <p>みんなの新着投稿</p>
+    </div>
+
+    <a class="feed-composer" th:if="${isAuthenticated}" th:href="@{/trials/new}">
+        <span class="composer-avatar" aria-hidden="true">♡</span>
+        <span>恋愛の出来事を投稿してみましょう</span>
+        <span class="composer-action">投稿する</span>
+    </a>
+    <a class="feed-composer" th:unless="${isAuthenticated}" th:href="@{/login}">
+        <span class="composer-avatar" aria-hidden="true">♡</span>
+        <span>ログインして裁判に参加しましょう</span>
+        <span class="composer-action">ログイン</span>
+    </a>
+
+    <div class="feed-tabs"><span>新着</span></div>
 
     <p class="empty-state" th:if="${#lists.isEmpty(trials)}">裁判はまだ投稿されていません。</p>
 

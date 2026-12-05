@@ -143,7 +143,9 @@ class MyPageControllerTest {
 						.with(csrf())
 						.param("trialId", Long.toString(otherTrialId))
 						.param("authorId", Long.toString(Long.MAX_VALUE)))
-				.andExpect(status().isForbidden());
+				.andExpect(status().isForbidden())
+				.andExpect(content().string(org.hamcrest.Matchers.containsString(
+						"この操作を行う権限がありません。")));
 
 		verify(myPageService).deleteTrial(userId, otherTrialId);
 	}

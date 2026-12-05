@@ -9,14 +9,35 @@
 </head>
 <body>
 <a href="#main-content">メインコンテンツへ移動</a>
-<header>
-    <a th:href="@{/}">恋愛裁判</a>
-    <th:block th:replace="~{fragments/navigation :: navigation(${isAuthenticated})}"></th:block>
-</header>
-<main id="main-content">
-    <th:block th:replace="${contentFragment}">
-        <h1>恋愛裁判</h1>
-    </th:block>
-</main>
+<div class="app-shell">
+    <aside class="left-sidebar" aria-label="サイトメニュー">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">恋</span>
+            <span>恋愛裁判</span>
+        </a>
+        <th:block th:replace="~{fragments/navigation :: navigation(${isAuthenticated})}"></th:block>
+        <a class="sidebar-compose" th:if="${isAuthenticated}" th:href="@{/trials/new}">裁判を投稿</a>
+    </aside>
+    <div class="main-column">
+        <header class="mobile-header"><a th:href="@{/}">恋愛裁判</a></header>
+        <main id="main-content">
+            <th:block th:replace="${contentFragment}">
+                <h1>恋愛裁判</h1>
+            </th:block>
+        </main>
+    </div>
+    <aside class="right-sidebar" aria-label="サービス案内">
+        <section class="sidebar-card welcome-card">
+            <h2>恋愛裁判へようこそ</h2>
+            <p>恋愛の悩みや出来事を投稿して、みんなの意見を聞いてみましょう。</p>
+            <a class="button button-primary" th:if="${isAuthenticated}" th:href="@{/trials/new}">裁判を投稿</a>
+            <a class="button button-primary" th:unless="${isAuthenticated}" th:href="@{/login}">ログインして参加</a>
+        </section>
+        <section class="sidebar-card sidebar-note">
+            <h2>コミュニティの約束</h2>
+            <p>相手を尊重し、個人を特定できる情報は投稿しないでください。</p>
+        </section>
+    </aside>
+</div>
 </body>
 </html>

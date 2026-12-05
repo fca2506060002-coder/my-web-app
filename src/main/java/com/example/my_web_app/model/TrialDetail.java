@@ -10,4 +10,8 @@ public record TrialDetail(
 		String claimB,
 		OffsetDateTime createdAt,
 		long likeCount) {
+
+	public String createdDate() {
+		return DateDisplay.format(createdAt);
+	}
 }

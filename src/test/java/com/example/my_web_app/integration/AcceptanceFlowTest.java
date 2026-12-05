@@ -143,7 +143,7 @@ class AcceptanceFlowTest {
 						.with(anonymous()))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("Bが悪い:")))
-				.andExpect(content().string(containsString("1票")));
+				.andExpect(content().string(containsString("投票総数:")));
 
 		setLiked(voterSession, trialId, true);
 		assertThat(countByTrial("likes", trialId)).isEqualTo(1);

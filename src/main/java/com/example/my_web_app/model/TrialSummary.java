@@ -7,4 +7,8 @@ public record TrialSummary(
 		String title,
 		OffsetDateTime createdAt,
 		long likeCount) {
+
+	public String createdDate() {
+		return DateDisplay.format(createdAt);
+	}
 }

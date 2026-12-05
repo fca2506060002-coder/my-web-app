@@ -65,6 +65,12 @@ public class GlobalExceptionHandler {
                     "裁判が見つかりません",
                     "お探しの裁判は見つかりませんでした。");
         }
+        if (status.value() == HttpStatus.FORBIDDEN.value()) {
+            return createErrorPage(
+                    HttpStatus.FORBIDDEN,
+                    "操作できません",
+                    "この操作を行う権限がありません。");
+        }
         if (status.is4xxClientError()) {
             return createErrorPage(
                     status,

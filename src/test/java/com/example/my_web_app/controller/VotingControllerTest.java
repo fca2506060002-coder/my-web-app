@@ -172,7 +172,7 @@ class VotingControllerTest {
 						.param("choice", "A_BAD"))
 				.andExpect(status().isForbidden())
 				.andExpect(content().string(org.hamcrest.Matchers.containsString(
-						"要求を処理できませんでした。入力内容を確認してください。")));
+						"この操作を行う権限がありません。")));
 
 		verify(votingService).vote(authorId, trialId, "A_BAD");
 		assertThat(countVotes()).isZero();
