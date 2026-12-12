@@ -1,4 +1,4 @@
-<ul id="trial-list"
+﻿<ul id="trial-list"
     xmlns:th="http://www.thymeleaf.org"
     th:fragment="trialList(trials, nextCreatedAt, nextId, hasMore)"
     th:attr="data-next-created-at=${nextCreatedAt},
@@ -8,15 +8,29 @@
         <article>
             <h2>
                 <a th:href="@{/trials/{id}(id=${trial.id})}"
-                   th:text="${trial.title}">裁判のタイトル</a>
+                   th:text="${trial.title}">陬∝愛縺ｮ繧ｿ繧､繝医Ν</a>
             </h2>
             <p>
-                投稿日:
+                謚慕ｨｿ譌･:
                 <time th:datetime="${trial.createdAt}" th:text="${trial.createdDate}">
-                    投稿日
+                    謚慕ｨｿ譌･
                 </time>
             </p>
-            <p>いいね数: <span th:text="${trial.likeCount}">0</span></p>
+            <div class="post-actions" aria-label="いいね">
+                <form th:if="${isAuthenticated}" th:id="${'like-' + trial.id}" th:action="@{/trials/{id}/like(id=${trial.id})}" method="post">
+                    <input type="hidden" name="liked" th:value="${!likedTrialIds.contains(trial.id)}" />
+                    <input type="hidden" name="returnTo" th:value="${'/?focus=like-' + trial.id}" />
+                    <button class="like-button" th:classappend="${likedTrialIds.contains(trial.id)} ? ' is-liked' : ''"
+                            type="submit" th:attr="aria-pressed=${likedTrialIds.contains(trial.id)}"
+                            th:aria-label="${likedTrialIds.contains(trial.id)} ? 'いいねを解除' : 'いいねする'">
+                        <span class="like-heart" aria-hidden="true" th:text="${likedTrialIds.contains(trial.id)} ? '♥' : '♡'">♡</span>
+                        <span class="action-count" th:text="${trial.likeCount}">0</span>
+                    </button>
+                </form>
+                <a class="like-button" th:unless="${isAuthenticated}" th:href="@{/login}" aria-label="ログインしていいね">
+                    <span class="like-heart" aria-hidden="true">♡</span><span class="action-count" th:text="${trial.likeCount}">0</span>
+                </a>
+            </div>
         </article>
     </li>
 </ul>

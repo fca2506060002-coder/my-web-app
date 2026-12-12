@@ -1,92 +1,68 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
 <body>
 <article class="page-card detail-page" th:fragment="content" aria-labelledby="trial-title">
-    <h1 id="trial-title" th:text="${trial.title}">裁判のタイトル</h1>
-
-    <p>
-        投稿日:
-        <time th:datetime="${trial.createdAt}" th:text="${trial.createdDate}">投稿日</time>
-    </p>
+    <h1 id="trial-title" th:text="${trial.title}">投稿タイトル</h1>
+    <p>投稿日時: <time th:datetime="${trial.createdAt}" th:text="${trial.createdDate}">投稿日時</time></p>
 
     <section class="content-panel" aria-labelledby="situation-heading">
-        <h2 id="situation-heading">事件の状況</h2>
-        <p th:text="${trial.situation}">事件の状況説明</p>
+        <h2 id="situation-heading">状況</h2>
+        <p th:text="${trial.situation}">状況の説明</p>
     </section>
-
     <section class="content-panel claim-panel" aria-labelledby="claim-a-heading">
         <h2 id="claim-a-heading">A側の主張</h2>
         <p th:text="${trial.claimA}">A側の主張</p>
     </section>
-
     <section class="content-panel claim-panel" aria-labelledby="claim-b-heading">
         <h2 id="claim-b-heading">B側の主張</h2>
         <p th:text="${trial.claimB}">B側の主張</p>
     </section>
 
-    <p>いいね数: <span th:text="${trial.likeCount}">0</span></p>
-    <form th:if="${isAuthor}"
-          th:action="@{/trials/{id}/delete(id=${trial.id})}"
-          method="post">
-        <button class="button button-secondary" type="submit">この裁判を削除する</button>
+    <div class="post-actions detail-like" aria-label="いいね">
+        <form th:if="${isAuthenticated and !isAuthor}" class="like-form" th:action="@{/trials/{id}/like(id=${trial.id})}" method="post">
+            <input type="hidden" name="liked" th:value="${!isLiked}" />
+            <input type="hidden" name="returnTo" th:value="@{'/trials/' + ${trial.id}}" />
+            <button class="like-button" th:classappend="${isLiked} ? ' is-liked' : ''" type="submit"
+                    th:attr="aria-pressed=${isLiked}" th:aria-label="${isLiked} ? 'いいねを解除' : 'いいねする'">
+                <span class="like-heart" aria-hidden="true" th:text="${isLiked} ? '♥' : '♡'">♡</span>
+                <span class="action-count" th:text="${trial.likeCount}">0</span>
+            </button>
+        </form>
+        <a class="like-button" th:if="${!isAuthenticated}" th:href="@{/login}" aria-label="ログインしていいね">
+            <span class="like-heart" aria-hidden="true">♡</span><span class="action-count" th:text="${trial.likeCount}">0</span>
+        </a>
+        <span class="like-button" th:if="${isAuthor}"><span class="like-heart">♡</span><span class="action-count" th:text="${trial.likeCount}">0</span></span>
+    </div>
+    <form th:if="${isAuthor}" th:action="@{/trials/{id}/delete(id=${trial.id})}" method="post">
+        <button class="button button-secondary" type="submit">投稿を削除する</button>
     </form>
-    <section class="content-panel" th:if="${isAuthenticated and !isAuthor}"
-             aria-label="いいね操作">
-        <form th:if="${isLiked}"
-              th:action="@{/trials/{id}/like(id=${trial.id})}"
-              method="post">
-            <input type="hidden" name="liked" value="false" />
-            <button class="button button-secondary" type="submit">いいねを解除する</button>
-        </form>
-        <form th:if="${!isLiked}"
-              th:action="@{/trials/{id}/like(id=${trial.id})}"
-              method="post">
-            <input type="hidden" name="liked" value="true" />
-            <button class="button button-primary" type="submit">いいねする</button>
-        </form>
-    </section>
-    <section class="content-panel" th:if="${isAuthenticated and !isAuthor}"
-             aria-labelledby="vote-heading">
+
+    <section class="content-panel" th:if="${isAuthenticated and !isAuthor}" aria-labelledby="vote-heading">
         <h2 id="vote-heading">投票する</h2>
-        <form data-testid="vote-form"
-              th:action="@{/trials/{id}/vote(id=${trial.id})}"
-              method="post">
+        <form data-testid="vote-form" th:action="@{/trials/{id}/vote(id=${trial.id})}" method="post">
             <fieldset>
-                <legend>この裁判について、最も近い意見を選んでください。</legend>
-                <div>
-                    <input id="choice-a-bad" type="radio" name="choice" value="A_BAD" required="required" />
-                    <label for="choice-a-bad">Aが悪い</label>
-                </div>
-                <div>
-                    <input id="choice-b-bad" type="radio" name="choice" value="B_BAD" />
-                    <label for="choice-b-bad">Bが悪い</label>
-                </div>
-                <div>
-                    <input id="choice-neither" type="radio" name="choice" value="NEITHER" />
-                    <label for="choice-neither">どちらも悪くない</label>
-                </div>
+                <legend>この投稿について、最も近い意見を選んでください。</legend>
+                <div><input id="choice-a-bad" type="radio" name="choice" value="A_BAD" required="required" /><label for="choice-a-bad">Aが悪い</label></div>
+                <div><input id="choice-b-bad" type="radio" name="choice" value="B_BAD" /><label for="choice-b-bad">Bが悪い</label></div>
+                <div><input id="choice-neither" type="radio" name="choice" value="NEITHER" /><label for="choice-neither">どちらも悪くない</label></div>
             </fieldset>
             <button class="button button-primary" type="submit">投票する</button>
         </form>
     </section>
-    <p th:if="${isAuthor}" role="status">あなたの裁判です。投票はできません。</p>
+    <p th:if="${isAuthor}" role="status">あなたの投稿です。投票はできません。</p>
+
     <section id="comments" class="content-panel comments-panel" aria-labelledby="comments-heading">
         <h2 id="comments-heading">コメント</h2>
         <p th:if="${#lists.isEmpty(comments)}" class="empty-state">まだコメントはありません。</p>
         <ol class="comment-list" th:if="${!#lists.isEmpty(comments)}">
             <li class="comment-item" th:each="comment : ${comments}">
-                <p class="comment-meta">
-                    <strong th:text="${comment.authorName}">ユーザー名</strong>
-                    <time th:datetime="${comment.createdAt}" th:text="${comment.createdDate}">投稿日</time>
-                </p>
+                <p class="comment-meta"><strong th:text="${comment.authorName}">ユーザー名</strong>
+                    <time th:datetime="${comment.createdAt}" th:text="${comment.createdDate}">投稿日時</time></p>
                 <p class="comment-body" th:text="${comment.body}">コメント本文</p>
             </li>
         </ol>
-        <form th:if="${isAuthenticated}"
-              th:action="@{/trials/{id}/comments(id=${trial.id})}"
-              th:object="${commentForm}"
-              method="post">
+        <form th:if="${isAuthenticated}" th:action="@{/trials/{id}/comments(id=${trial.id})}" th:object="${commentForm}" method="post">
             <div class="form-field">
                 <label for="comment-body">コメントを書く</label>
                 <textarea id="comment-body" th:field="*{body}" rows="4" maxlength="1000" required="required"></textarea>
@@ -97,11 +73,8 @@
         </form>
         <p th:unless="${isAuthenticated}"><a th:href="@{/login}">ログイン</a>するとコメントできます。</p>
     </section>
-    <p>
-        <a class="button button-primary" data-testid="vote-results-link"
-           th:href="@{/trials/{id}/results(id=${trial.id})}">投票結果を見る</a>
-    </p>
-    <p><a class="button button-secondary" th:href="@{/}">HOMEへ戻る</a></p>
+    <p><a class="button button-primary" data-testid="vote-results-link" th:href="@{/trials/{id}/results(id=${trial.id})}">投票結果を見る</a></p>
+    <p><a class="button button-secondary" th:href="@{/}">ホームへ戻る</a></p>
 </article>
 </body>
 </html>
