@@ -824,3 +824,19 @@ progress::-moz-progress-bar {
 .sidebar-card .button, .sidebar-card .button:hover { color: #ffffff; }
 .button-secondary, .button-secondary:hover { color: var(--color-accent); }
 body > a[href="#main-content"] { color: #0f1419; }
+
+.post-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; margin-top: 0.8rem; color: #89919a; }
+.post-action { display: inline-flex; min-width: 2rem; align-items: center; gap: 0.42rem; color: inherit; font-size: 0.82rem; text-decoration: none; }
+.action-icon, .post-icon-only { color: #89919a; font-size: 1.3rem; line-height: 1; }
+.post-action:hover, .post-action:hover .action-icon { color: #ff78b5; }
+.post-icon-only { display: grid; min-height: 2rem; min-width: 2rem; place-items: center; padding: 0; background: transparent; border: 0; }
+.post-icon-only:hover { color: #ff78b5; background: transparent; }
+.like-action:hover { color: #ff78b5; }
+
+.post-actions form { margin: 0; }
+.like-button { display: inline-flex; min-height: 2.5rem; align-items: center; gap: 0.55rem; padding: 0.35rem 0.6rem; color: #89919a; font: inherit; text-decoration: none; background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
+.like-button:hover { color: #ff78b5; background: rgb(255 120 181 / 10%); }
+.like-heart { font-size: 1.3rem; line-height: 1; }
+.like-button.is-liked, .like-button.is-liked .like-heart { color: #f45b91; }
+.detail-like { justify-content: flex-start; margin-block: 0.75rem 1rem; }
+.detail-like .like-button { padding-inline: 0; }

@@ -1,10 +1,10 @@
-<nav xmlns:th="http://www.thymeleaf.org"
+﻿<nav xmlns:th="http://www.thymeleaf.org"
      th:fragment="navigation(isAuthenticated)" aria-label="メインナビゲーション">
     <a class="nav-link" th:href="@{/}"><span aria-hidden="true">⌂</span><span>ホーム</span></a>
     <a class="nav-link" th:if="${isAuthenticated}" th:href="@{/trials/new}"><span aria-hidden="true">＋</span><span>裁判を投稿</span></a>
     <a class="nav-link" th:if="${isAuthenticated}" th:href="@{/me}"><span aria-hidden="true">◉</span><span>マイページ</span></a>
-    <a class="nav-link" th:unless="${isAuthenticated}" th:href="@{/login}"><span aria-hidden="true">↪</span><span>ログイン</span></a>
-    <a class="nav-link" th:unless="${isAuthenticated}" th:href="@{/register}"><span aria-hidden="true">♡</span><span>会員登録</span></a>
+    <a class="nav-link" th:unless="${isAuthenticated}" th:href="@{/login}"><span aria-hidden="true">→</span><span>ログイン</span></a>
+    <a class="nav-link" th:unless="${isAuthenticated}" th:href="@{/register}"><span aria-hidden="true">♡</span><span>新規登録</span></a>
     <form class="nav-link" th:if="${isAuthenticated}" th:action="@{/logout}" method="post">
         <button type="submit">ログアウト</button>
     </form>

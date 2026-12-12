@@ -1,10 +1,10 @@
-package com.example.my_web_app.controller;
+﻿package com.example.my_web_app.controller;
 
-import java.security.Principal;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -18,6 +18,10 @@ import org.springframework.web.servlet.ModelAndView;
 import com.example.my_web_app.model.TrialSummary;
 import com.example.my_web_app.repository.TrialRepository.TrialPage;
 import com.example.my_web_app.service.TrialQueryService;
+import com.example.my_web_app.service.LikeService;
+import com.example.my_web_app.service.DatabaseUserDetailsService.UserPrincipal;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 
 @Controller
 public class HomeController {
@@ -25,17 +29,19 @@ public class HomeController {
 	private static final int PAGE_SIZE = 10;
 
 	private final TrialQueryService trialQueryService;
+	private final LikeService likeService;
 
-	public HomeController(TrialQueryService trialQueryService) {
+	public HomeController(TrialQueryService trialQueryService, LikeService likeService) {
 		this.trialQueryService = trialQueryService;
+		this.likeService = likeService;
 	}
 
 	@GetMapping("/")
-	public ModelAndView home(Principal principal) {
+	public ModelAndView home(Authentication authentication) {
 		TrialPage page = trialQueryService.findNewestTrialsPage(null, null, PAGE_SIZE);
 		ModelAndView modelAndView = createTrialListView("home", page);
 		modelAndView.addObject("pageTitle", "ホーム");
-		modelAndView.addObject("isAuthenticated", principal != null);
+		addLikeState(modelAndView, page, authentication);
 		return modelAndView;
 	}
 
@@ -43,14 +49,16 @@ public class HomeController {
 	public ModelAndView newestTrials(
 			@RequestParam("createdAt") String createdAt,
 			@RequestParam("id") String id,
-			HttpServletResponse response) {
+			HttpServletResponse response, Authentication authentication) {
 		Cursor cursor = parseCursor(createdAt, id);
 		TrialPage page = trialQueryService.findNewestTrialsPage(
 				cursor.createdAt(), cursor.id(), PAGE_SIZE);
 
 		response.setCharacterEncoding("UTF-8");
 		response.setContentType("text/html; charset=UTF-8");
-		return createTrialListView("fragments/trial-list", page);
+		ModelAndView modelAndView = createTrialListView("fragments/trial-list", page);
+		addLikeState(modelAndView, page, authentication);
+		return modelAndView;
 	}
 
 	private ModelAndView createTrialListView(String viewName, TrialPage page) {
@@ -69,6 +77,21 @@ public class HomeController {
 				"hasMore", hasMore,
 				"nextCreatedAt", nextCreatedAt,
 				"nextId", nextId));
+	}
+
+	private void addLikeState(ModelAndView modelAndView, TrialPage page, Authentication authentication) {
+		UserPrincipal user = authentication != null
+				&& authentication.isAuthenticated()
+				&& !(authentication instanceof AnonymousAuthenticationToken)
+				&& authentication.getPrincipal() instanceof UserPrincipal principal
+				? principal
+				: null;
+		modelAndView.addObject("isAuthenticated", user != null);
+		Set<Long> likedTrialIds = user == null ? Set.of() : page.trials().stream()
+				.filter(trial -> likeService.isLiked(user.id(), trial.id()))
+				.map(TrialSummary::id)
+				.collect(java.util.stream.Collectors.toSet());
+		modelAndView.addObject("likedTrialIds", likedTrialIds);
 	}
 
 	private Cursor parseCursor(String createdAt, String id) {
