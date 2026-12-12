@@ -3,7 +3,6 @@ package com.example.my_web_app.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -31,7 +30,6 @@ public class SecurityConfiguration {
 				.formLogin(form -> form
 						.loginPage("/login")
 						.permitAll())
-				.httpBasic(Customizer.withDefaults())
 				.logout(logout -> logout
 						.logoutUrl("/logout")
 						.logoutSuccessUrl("/")
