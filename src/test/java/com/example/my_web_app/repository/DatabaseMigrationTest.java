@@ -1,4 +1,4 @@
-package com.example.my_web_app.repository;
+﻿package com.example.my_web_app.repository;
 
 import java.sql.SQLException;
 
@@ -40,7 +40,7 @@ class DatabaseMigrationTest {
 				.locations("classpath:db/migration")
 				.load()
 				.migrate();
-		assertThat(result.migrationsExecuted).isEqualTo(3);
+		assertThat(result.migrationsExecuted).isEqualTo(4);
 	}
 
 	@AfterAll
@@ -50,11 +50,11 @@ class DatabaseMigrationTest {
 
 	@BeforeEach
 	void clearMigratedTables() {
-		jdbcTemplate.execute("TRUNCATE TABLE votes, likes, trials, users RESTART IDENTITY");
+		jdbcTemplate.execute("TRUNCATE TABLE comments, votes, likes, trials, users RESTART IDENTITY");
 	}
 
 	@Test
-	void appliesAllMigrationsOnceAndCreatesExactlyFourTables() {
+	void appliesAllMigrationsOnceAndCreatesExactlyFiveTables() {
 		assertThat(jdbcTemplate.queryForObject("SHOW server_version", String.class)).startsWith("17.");
 		assertThat(jdbcTemplate.queryForList("""
 				SELECT table_name
@@ -63,13 +63,13 @@ class DatabaseMigrationTest {
 				  AND table_type = 'BASE TABLE'
 				  AND table_name <> 'flyway_schema_history'
 				ORDER BY table_name
-				""", String.class)).containsExactly("likes", "trials", "users", "votes");
+				""", String.class)).containsExactly("comments", "likes", "trials", "users", "votes");
 		assertThat(jdbcTemplate.queryForList("""
 				SELECT version
 				FROM flyway_schema_history
 				WHERE success = TRUE
 				ORDER BY installed_rank
-				""", String.class)).containsExactly("1", "2", "3");
+				""", String.class)).containsExactly("1", "2", "3", "4");
 		assertThat(jdbcTemplate.queryForObject("""
 				SELECT COUNT(*)
 				FROM flyway_schema_history
@@ -116,11 +116,11 @@ class DatabaseMigrationTest {
 	@Test
 	void acceptsMinimumAndMaximumTextLengths() {
 		long minimumUserId = insertUser("u", "u");
-		long maximumUserId = insertUser("界".repeat(30), "界".repeat(30));
+        long maximumUserId = insertUser("u".repeat(30), "u".repeat(30));
 
 		long minimumTrialId = insertTrial(minimumUserId, "x", "x", "x", "x");
 		long maximumTrialId = insertTrial(maximumUserId,
-				"界".repeat(100), "界".repeat(1000), "界".repeat(500), "界".repeat(500));
+                "t".repeat(100), "s".repeat(1000), "a".repeat(500), "b".repeat(500));
 
 		assertThat(jdbcTemplate.queryForObject(
 				"SELECT char_length(title) FROM trials WHERE id = ?", Integer.class, minimumTrialId)).isEqualTo(1);

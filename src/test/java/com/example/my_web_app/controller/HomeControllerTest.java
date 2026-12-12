@@ -18,6 +18,7 @@ import org.springframework.web.servlet.View;
 
 import com.example.my_web_app.model.TrialSummary;
 import com.example.my_web_app.repository.TrialRepository.TrialPage;
+import com.example.my_web_app.service.LikeService;
 import com.example.my_web_app.service.TrialQueryService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,12 +34,14 @@ class HomeControllerTest {
 	private static final OffsetDateTime CREATED_AT = OffsetDateTime.parse("2026-11-07T10:00:00Z");
 
 	private TrialQueryService trialQueryService;
+	private LikeService likeService;
 	private MockMvc mockMvc;
 
 	@BeforeEach
 	void setUp() {
 		trialQueryService = mock(TrialQueryService.class);
-		mockMvc = MockMvcBuilders.standaloneSetup(new HomeController(trialQueryService))
+		likeService = mock(LikeService.class);
+		mockMvc = MockMvcBuilders.standaloneSetup(new HomeController(trialQueryService, likeService))
 				.setControllerAdvice(new GlobalExceptionHandler())
 				.setViewResolvers((viewName, locale) -> new View() {
 					@Override
