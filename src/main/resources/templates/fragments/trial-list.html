@@ -1,0 +1,22 @@
+<ul id="trial-list"
+    xmlns:th="http://www.thymeleaf.org"
+    th:fragment="trialList(trials, nextCreatedAt, nextId, hasMore)"
+    th:attr="data-next-created-at=${nextCreatedAt},
+             data-next-id=${nextId},
+             data-has-more=${hasMore}">
+    <li class="trial-card" th:each="trial : ${trials}">
+        <article>
+            <h2>
+                <a th:href="@{/trials/{id}(id=${trial.id})}"
+                   th:text="${trial.title}">裁判のタイトル</a>
+            </h2>
+            <p>
+                投稿日:
+                <time th:datetime="${trial.createdAt}" th:text="${trial.createdDate}">
+                    投稿日
+                </time>
+            </p>
+            <p>いいね数: <span th:text="${trial.likeCount}">0</span></p>
+        </article>
+    </li>
+</ul>

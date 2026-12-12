@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org"
+     th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
+<body>
+<section th:fragment="content" role="alert">
+    <h1 th:text="${heading}">エラーが発生しました</h1>
+    <p th:text="${message}">予期しないエラーが発生しました。</p>
+</section>
+</body>
+</html>

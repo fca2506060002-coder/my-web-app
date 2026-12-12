@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
+<body>
+<section class="page-card home-page my-page" th:fragment="content" aria-labelledby="my-page-heading">
+    <div class="feed-heading">
+        <h1 id="my-page-heading">マイページ</h1>
+        <p><span th:text="${myPage.username}">ユーザー名</span> の投稿</p>
+    </div>
+
+    <div class="feed-tabs"><span>自分の投稿</span></div>
+
+    <p class="empty-state" th:if="${#lists.isEmpty(myPage.trials)}">投稿した裁判はありません。</p>
+
+    <div th:replace="~{fragments/trial-list :: trialList(${myPage.trials}, '', '', false)}">
+        <ul id="trial-list"></ul>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
+<body>
+<section class="page-card form-page" th:fragment="content" aria-labelledby="register-heading">
+    <h1 id="register-heading">会員登録</h1>
+
+    <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+        <div class="form-field">
+            <label for="username">ユーザー名（1〜30文字）</label>
+            <input id="username" type="text" th:field="*{username}"
+                   autocomplete="username" required aria-describedby="username-error" />
+            <p id="username-error" class="field-error"
+               th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+        </div>
+
+        <div class="form-field">
+            <label for="password">パスワード（8〜128文字）</label>
+            <input id="password" type="password" th:field="*{password}"
+                   autocomplete="new-password" required aria-describedby="password-error" />
+            <p id="password-error" class="field-error"
+               th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+        </div>
+
+        <p class="form-error" th:if="${#fields.hasGlobalErrors()}"
+           th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+
+        <button class="button button-primary" type="submit">登録する</button>
+    </form>
+
+    <p>すでにアカウントをお持ちの方は <a th:href="@{/login}">ログイン</a></p>
+</section>
+</body>
+</html>

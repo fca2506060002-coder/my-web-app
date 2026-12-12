@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(pageTitle, contentFragment)">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/css/application.css}" />
+    <title th:text="${pageTitle} + ' | 恋愛裁判'">恋愛裁判</title>
+</head>
+<body>
+<a href="#main-content">メインコンテンツへ移動</a>
+<div class="app-shell">
+    <aside class="left-sidebar" aria-label="サイトメニュー">
+        <a class="brand" th:href="@{/}" aria-label="恋愛裁判 ホーム">
+            <span class="brand-heart" aria-hidden="true">
+                <svg viewBox="0 0 120 105" focusable="false"><path d="M60 98C28 74 6 54 6 32 6 15 19 5 33 5c12 0 22 7 27 17 5-10 15-17 27-17 14 0 27 10 27 27 0 22-22 42-54 66z" fill="none" stroke="#f91880" stroke-width="6"/><text x="60" y="60" text-anchor="middle" font-size="42" font-weight="800" fill="#f91880">恋</text></svg>
+            </span>
+        </a>
+        <th:block th:replace="~{fragments/navigation :: navigation(${isAuthenticated})}"></th:block>
+        <a class="sidebar-compose" th:if="${isAuthenticated}" th:href="@{/trials/new}">裁判を投稿</a>
+    </aside>
+    <div class="main-column">
+        <header class="mobile-header"><a th:href="@{/}" aria-label="恋愛裁判 ホーム"><span class="brand-heart" aria-hidden="true"><svg viewBox="0 0 120 105" focusable="false"><path d="M60 98C28 74 6 54 6 32 6 15 19 5 33 5c12 0 22 7 27 17 5-10 15-17 27-17 14 0 27 10 27 27 0 22-22 42-54 66z" fill="none" stroke="#f91880" stroke-width="6"/><text x="60" y="60" text-anchor="middle" font-size="42" font-weight="800" fill="#f91880">恋</text></svg></span></a></header>
+        <main id="main-content">
+            <th:block th:replace="${contentFragment}">
+                <h1>恋愛裁判</h1>
+            </th:block>
+        </main>
+    </div>
+    <aside class="right-sidebar" aria-label="サービス案内">
+        <section class="sidebar-card welcome-card">
+            <h2>恋愛裁判へようこそ</h2>
+            <p>恋愛の悩みや出来事を投稿して、みんなの意見を聞いてみましょう。</p>
+            <a class="button button-primary" th:if="${isAuthenticated}" th:href="@{/trials/new}">裁判を投稿</a>
+            <a class="button button-primary" th:unless="${isAuthenticated}" th:href="@{/login}">ログインして参加</a>
+        </section>
+        <section class="sidebar-card sidebar-note">
+            <h2>コミュニティの約束</h2>
+            <p>相手を尊重し、個人を特定できる情報は投稿しないでください。</p>
+        </section>
+    </aside>
+</div>
+</body>
+</html>
