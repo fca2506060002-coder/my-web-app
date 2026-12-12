@@ -11,15 +11,16 @@
 <a href="#main-content">メインコンテンツへ移動</a>
 <div class="app-shell">
     <aside class="left-sidebar" aria-label="サイトメニュー">
-        <a class="brand" th:href="@{/}">
-            <span class="brand-mark" aria-hidden="true">恋</span>
-            <span>恋愛裁判</span>
+        <a class="brand" th:href="@{/}" aria-label="恋愛裁判 ホーム">
+            <span class="brand-heart" aria-hidden="true">
+                <svg viewBox="0 0 120 105" focusable="false"><path d="M60 98C28 74 6 54 6 32 6 15 19 5 33 5c12 0 22 7 27 17 5-10 15-17 27-17 14 0 27 10 27 27 0 22-22 42-54 66z" fill="none" stroke="#f91880" stroke-width="6"/><text x="60" y="60" text-anchor="middle" font-size="42" font-weight="800" fill="#f91880">恋</text></svg>
+            </span>
         </a>
         <th:block th:replace="~{fragments/navigation :: navigation(${isAuthenticated})}"></th:block>
         <a class="sidebar-compose" th:if="${isAuthenticated}" th:href="@{/trials/new}">裁判を投稿</a>
     </aside>
     <div class="main-column">
-        <header class="mobile-header"><a th:href="@{/}">恋愛裁判</a></header>
+        <header class="mobile-header"><a th:href="@{/}" aria-label="恋愛裁判 ホーム"><span class="brand-heart" aria-hidden="true"><svg viewBox="0 0 120 105" focusable="false"><path d="M60 98C28 74 6 54 6 32 6 15 19 5 33 5c12 0 22 7 27 17 5-10 15-17 27-17 14 0 27 10 27 27 0 22-22 42-54 66z" fill="none" stroke="#f91880" stroke-width="6"/><text x="60" y="60" text-anchor="middle" font-size="42" font-weight="800" fill="#f91880">恋</text></svg></span></a></header>
         <main id="main-content">
             <th:block th:replace="${contentFragment}">
                 <h1>恋愛裁判</h1>
