@@ -8,12 +8,11 @@
         <article>
             <h2>
                 <a th:href="@{/trials/{id}(id=${trial.id})}"
-                   th:text="${trial.title}">陬∝愛縺ｮ繧ｿ繧､繝医Ν</a>
+                   th:text="${trial.title}">裁判のタイトル</a>
             </h2>
             <p>
-                謚慕ｨｿ譌･:
                 <time th:datetime="${trial.createdAt}" th:text="${trial.createdDate}">
-                    謚慕ｨｿ譌･
+                    投稿日
                 </time>
             </p>
             <div class="post-actions" aria-label="いいね">

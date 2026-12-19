@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     const trialList = document.getElementById('trial-list');
     const loadMoreButton = document.getElementById('load-more');
     const statusMessage = document.getElementById('trial-list-status');
@@ -26,7 +26,7 @@
         requestInFlight = true;
         loadMoreButton.disabled = true;
         trialList.setAttribute('aria-busy', 'true');
-        statusMessage.textContent = '陬∝愛繧定ｪｭ縺ｿ霎ｼ縺ｿ荳ｭ縺ｧ縺吶・;
+        statusMessage.textContent = '裁判を読み込み中です。';
 
         try {
             const query = new URLSearchParams({ createdAt, id });
@@ -80,11 +80,11 @@
             trialList.dataset.hasMore = hasMore;
             loadMoreButton.hidden = hasMore === 'false';
             statusMessage.textContent = cards.length > 0
-                ? `${cards.length}莉ｶ縺ｮ陬∝愛繧定ｿｽ蜉縺励∪縺励◆縲Ａ
-                : '霑ｽ蜉縺ｮ陬∝愛縺ｯ縺ゅｊ縺ｾ縺帙ｓ縲・;
+                ? `${cards.length}件の裁判を追加しました。`
+                : '追加の裁判はありません。';
         } catch {
             statusMessage.textContent =
-                '陬∝愛荳隕ｧ繧定ｪｭ縺ｿ霎ｼ繧√∪縺帙ｓ縺ｧ縺励◆縲よ凾髢薙ｒ縺翫＞縺ｦ蜀榊ｺｦ縺願ｩｦ縺励￥縺縺輔＞縲・;
+                '裁判一覧を読み込めませんでした。時間をおいて再度お試しください。';
         } finally {
             requestInFlight = false;
             loadMoreButton.disabled = false;
@@ -123,12 +123,12 @@ document.addEventListener('submit', async (event) => {
         count.textContent = String(Math.max(0, amount + (isLiked === wasLiked ? 0 : (isLiked ? 1 : -1))));
         likedInput.value = String(!isLiked);
         button.setAttribute('aria-pressed', String(isLiked));
-        button.setAttribute('aria-label', isLiked ? '縺・＞縺ｭ繧定ｧ｣髯､' : '縺・＞縺ｭ縺吶ｋ');
+        button.setAttribute('aria-label', isLiked ? 'いいねを解除' : 'いいねする');
         button.classList.toggle('is-liked', isLiked);
-        heart.textContent = isLiked ? '笙･' : '笙｡';
+        heart.textContent = isLiked ? '♥' : '♡';
     } catch {
         const status = document.getElementById('trial-list-status');
-        if (status) status.textContent = '縺・＞縺ｭ繧呈峩譁ｰ縺ｧ縺阪∪縺帙ｓ縺ｧ縺励◆縲ょ・蠎ｦ縺願ｩｦ縺励￥縺縺輔＞縲・;
+        if (status) status.textContent = 'いいねを更新できませんでした。再度お試しください。';
     } finally {
         button.disabled = false;
     }
