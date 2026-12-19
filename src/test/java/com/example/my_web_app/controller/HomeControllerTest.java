@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.View;
 
+import com.example.my_web_app.model.TrialCategory;
 import com.example.my_web_app.model.TrialSummary;
 import com.example.my_web_app.repository.TrialRepository.TrialPage;
 import com.example.my_web_app.service.LikeService;
@@ -41,7 +42,8 @@ class HomeControllerTest {
 	void setUp() {
 		trialQueryService = mock(TrialQueryService.class);
 		likeService = mock(LikeService.class);
-		mockMvc = MockMvcBuilders.standaloneSetup(new HomeController(trialQueryService, likeService))
+		mockMvc = MockMvcBuilders.standaloneSetup(
+						new HomeController(trialQueryService, new LikeViewSupport(likeService)))
 				.setControllerAdvice(new GlobalExceptionHandler())
 				.setViewResolvers((viewName, locale) -> new View() {
 					@Override
@@ -61,7 +63,7 @@ class HomeControllerTest {
 
 	@Test
 	void anonymousVisitorCanViewAnEmptyHomePage() throws Exception {
-		when(trialQueryService.findNewestTrialsPage(null, null, 10))
+		when(trialQueryService.findNewestTrialsPage(null, null, null, 10))
 				.thenReturn(new TrialPage(List.of(), false));
 
 		MvcResult result = mockMvc.perform(get("/"))
@@ -76,13 +78,13 @@ class HomeControllerTest {
 				.containsEntry("nextCreatedAt", "")
 				.containsEntry("nextId", "")
 				.containsEntry("isAuthenticated", false);
-		verify(trialQueryService).findNewestTrialsPage(null, null, 10);
+		verify(trialQueryService).findNewestTrialsPage(null, null, null, 10);
 	}
 
 	@Test
 	void homePageWithTenTrialsHasNoNextCursorWhenThereIsNoMoreData() throws Exception {
 		List<TrialSummary> trials = trialsWithIds(30, 21);
-		when(trialQueryService.findNewestTrialsPage(null, null, 10))
+		when(trialQueryService.findNewestTrialsPage(null, null, null, 10))
 				.thenReturn(new TrialPage(trials, false));
 
 		MvcResult result = mockMvc.perform(get("/"))
@@ -99,7 +101,7 @@ class HomeControllerTest {
 	@Test
 	void homePageWithMoreTrialsUsesTheLastDisplayedTrialAsCursor() throws Exception {
 		List<TrialSummary> trials = trialsWithIds(30, 21);
-		when(trialQueryService.findNewestTrialsPage(null, null, 10))
+		when(trialQueryService.findNewestTrialsPage(null, null, null, 10))
 				.thenReturn(new TrialPage(trials, true));
 
 		MvcResult result = mockMvc.perform(get("/"))
@@ -116,7 +118,7 @@ class HomeControllerTest {
 	@Test
 	void newestTrialsReturnsPartialHtmlAndClearsCursorOnLastPage() throws Exception {
 		List<TrialSummary> trials = trialsWithIds(20, 19);
-		when(trialQueryService.findNewestTrialsPage(CREATED_AT, 7L, 10))
+		when(trialQueryService.findNewestTrialsPage(null, CREATED_AT, 7L, 10))
 				.thenReturn(new TrialPage(trials, false));
 
 		MvcResult result = mockMvc.perform(get("/trials/newest")
@@ -133,7 +135,73 @@ class HomeControllerTest {
 				.containsEntry("nextId", "");
 		assertThat(result.getResponse().getContentType()).startsWith(MediaType.TEXT_HTML_VALUE);
 		assertThat(result.getResponse().getCharacterEncoding()).isEqualTo("UTF-8");
-		verify(trialQueryService).findNewestTrialsPage(CREATED_AT, 7L, 10);
+		verify(trialQueryService).findNewestTrialsPage(null, CREATED_AT, 7L, 10);
+	}
+
+	@Test
+	void homeFiltersByCategoryAndMarksItSelected() throws Exception {
+		List<TrialSummary> trials = trialsWithIds(5, 5);
+		when(trialQueryService.findNewestTrialsPage(TrialCategory.CHEATING, null, null, 10))
+				.thenReturn(new TrialPage(trials, false));
+
+		MvcResult result = mockMvc.perform(get("/").param("category", "CHEATING"))
+				.andExpect(status().isOk())
+				.andReturn();
+
+		assertThat(result.getModelAndView().getModel())
+				.containsEntry("trials", trials)
+				.containsEntry("selectedCategory", "CHEATING");
+		verify(trialQueryService).findNewestTrialsPage(TrialCategory.CHEATING, null, null, 10);
+	}
+
+	@Test
+	void homeWithoutCategoryShowsAllCategories() throws Exception {
+		when(trialQueryService.findNewestTrialsPage(null, null, null, 10))
+				.thenReturn(new TrialPage(List.of(), false));
+
+		MvcResult result = mockMvc.perform(get("/"))
+				.andExpect(status().isOk())
+				.andReturn();
+
+		assertThat(result.getModelAndView().getModel())
+				.containsEntry("selectedCategory", "")
+				.containsKey("categories");
+	}
+
+	@Test
+	void homeRejectsUnknownCategoryWithBadRequest() throws Exception {
+		mockMvc.perform(get("/").param("category", "XXX"))
+				.andExpect(status().isBadRequest());
+		verifyNoInteractions(trialQueryService);
+	}
+
+	@Test
+	void newestTrialsKeepsTheCategoryFilter() throws Exception {
+		List<TrialSummary> trials = trialsWithIds(4, 3);
+		when(trialQueryService.findNewestTrialsPage(TrialCategory.MONEY, CREATED_AT, 7L, 10))
+				.thenReturn(new TrialPage(trials, false));
+
+		MvcResult result = mockMvc.perform(get("/trials/newest")
+						.param("createdAt", CREATED_AT.toString())
+						.param("id", "7")
+						.param("category", "MONEY"))
+				.andExpect(status().isOk())
+				.andReturn();
+
+		assertThat(result.getModelAndView().getModel())
+				.containsEntry("trials", trials)
+				.containsEntry("selectedCategory", "MONEY");
+		verify(trialQueryService).findNewestTrialsPage(TrialCategory.MONEY, CREATED_AT, 7L, 10);
+	}
+
+	@Test
+	void newestTrialsRejectsUnknownCategoryWithBadRequest() throws Exception {
+		mockMvc.perform(get("/trials/newest")
+						.param("createdAt", CREATED_AT.toString())
+						.param("id", "7")
+						.param("category", "XXX"))
+				.andExpect(status().isBadRequest());
+		verifyNoInteractions(trialQueryService);
 	}
 
 	@Test
@@ -154,7 +222,8 @@ class HomeControllerTest {
 	private List<TrialSummary> trialsWithIds(long firstId, long lastId) {
 		return java.util.stream.LongStream.iterate(firstId, id -> id - 1)
 				.limit(firstId - lastId + 1)
-				.mapToObj(id -> new TrialSummary(id, "trial-" + id, CREATED_AT, 0))
+				.mapToObj(id -> new TrialSummary(
+						id, "trial-" + id, CREATED_AT, 0, 1L, "author", TrialCategory.OTHER))
 				.toList();
 	}
 }

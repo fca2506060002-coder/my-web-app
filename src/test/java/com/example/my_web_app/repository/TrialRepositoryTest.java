@@ -8,6 +8,8 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import com.example.my_web_app.model.TrialCategory;
+
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -95,7 +97,7 @@ class TrialRepositoryTest {
 	@Test
 	void findsTrialAuthorIdAndReturnsEmptyForUnknownTrial() {
 		long trialId = trialRepository.saveTrial(
-				authorId, "title", "situation", "claim A", "claim B");
+				authorId, "title", "situation", "claim A", "claim B", TrialCategory.OTHER, true);
 
 		assertThat(trialRepository.findAuthorIdByTrialId(trialId)).contains(authorId);
 		assertThat(trialRepository.findAuthorIdByTrialId(Long.MAX_VALUE)).isEmpty();
@@ -106,7 +108,7 @@ class TrialRepositoryTest {
 		String title = "A's claim'); DROP TABLE users; --";
 
 		long trialId = trialRepository.saveTrial(
-				authorId, title, "situation", "claim A", "claim B");
+				authorId, title, "situation", "claim A", "claim B", TrialCategory.OTHER, true);
 
 		assertThat(jdbcTemplate.queryForObject(
 				"SELECT title FROM trials WHERE id = ?", String.class, trialId))
@@ -173,8 +175,8 @@ class TrialRepositoryTest {
 		for (int index = 0; index < count; index++) {
 			OffsetDateTime createdAt = firstTimestamp.plusSeconds(index / 4);
 			long id = jdbcTemplate.queryForObject("""
-					INSERT INTO trials (author_id, title, situation, claim_a, claim_b, created_at)
-					VALUES (?, ?, 'situation', 'claim a', 'claim b', ?)
+					INSERT INTO trials (author_id, title, situation, claim_a, claim_b, created_at, category)
+					VALUES (?, ?, 'situation', 'claim a', 'claim b', ?, 'OTHER')
 					RETURNING id
 					""", Long.class, authorId, "trial-" + index, createdAt);
 			trials.add(new TrialPosition(id, createdAt));

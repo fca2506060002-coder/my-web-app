@@ -58,7 +58,7 @@
 
 ## データベースの変更
 
-既存データがある前提で、機能ごとに1ファイルずつ追加する。
+既存データがある前提で、機能ごとに1ファイルずつ追加する。制約と索引の名前は、実装時に既存の命名（`chk_`、`idx_`）に揃えた。
 
 ### `V5__add_trial_category.sql`
 
@@ -67,10 +67,10 @@
 ALTER TABLE trials ADD COLUMN category VARCHAR(50) NOT NULL DEFAULT 'OTHER';
 -- 今後は必ずアプリから値を入れさせるため、初期値を外す
 ALTER TABLE trials ALTER COLUMN category DROP DEFAULT;
-ALTER TABLE trials ADD CONSTRAINT trials_category_check
+ALTER TABLE trials ADD CONSTRAINT chk_trials_category
     CHECK (category IN ('CHEATING', 'VALUES', 'MONEY', 'CONTACT', 'OTHER'));
 -- カテゴリで絞り込んで新しい順に並べるための索引
-CREATE INDEX trials_category_created_idx ON trials (category, created_at DESC, id DESC);
+CREATE INDEX idx_trials_category_created_at_id ON trials (category, created_at DESC, id DESC);
 ```
 
 > 初期値を外すため、テストで直接 `INSERT INTO trials` している箇所（2026-12-19 時点で12か所）に `category` を書き足す必要がある。
@@ -88,13 +88,13 @@ ALTER TABLE trials ADD COLUMN allow_comments BOOLEAN NOT NULL DEFAULT TRUE;
 CREATE TABLE follows (
     follower_id BIGINT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     followed_id BIGINT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (follower_id, followed_id),
-    CONSTRAINT follows_no_self_follow CHECK (follower_id <> followed_id)
+    CONSTRAINT chk_follows_not_self CHECK (follower_id <> followed_id)
 );
 -- 「この人のフォロワー」を数える・一覧にするための索引
 -- （主キーは follower_id 側の検索にしか効かないため）
-CREATE INDEX follows_followed_idx ON follows (followed_id);
+CREATE INDEX idx_follows_followed_id ON follows (followed_id);
 ```
 
 > 二重フォローは主キーで防ぐ。アプリ側は `INSERT ... ON CONFLICT DO NOTHING` でエラーにしない。

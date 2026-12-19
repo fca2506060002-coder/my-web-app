@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.my_web_app.model.TrialCategory;
 import com.example.my_web_app.model.TrialSubmissionForm;
 import com.example.my_web_app.service.DatabaseUserDetailsService.UserPrincipal;
 import com.example.my_web_app.service.TrialSubmissionService;
@@ -41,6 +42,7 @@ public class TrialSubmissionController {
 			BindingResult bindingResult,
 			Model model,
 			Authentication authentication) {
+		rejectUnknownCategory(form, bindingResult);
 		if (bindingResult.hasErrors()) {
 			addPageAttributes(model, authentication);
 			return "trial/new";
@@ -51,8 +53,18 @@ public class TrialSubmissionController {
 		return "redirect:/trials/" + trialId;
 	}
 
+	// @NotBlank already reports a missing category; this catches values outside the fixed list.
+	private void rejectUnknownCategory(TrialSubmissionForm form, BindingResult bindingResult) {
+		if (!bindingResult.hasFieldErrors("category")
+				&& TrialCategory.fromCode(form.getCategory()).isEmpty()) {
+			bindingResult.rejectValue(
+					"category", "invalid", TrialSubmissionService.CATEGORY_REQUIRED_MESSAGE);
+		}
+	}
+
 	private void addPageAttributes(Model model, Authentication authentication) {
 		model.addAttribute("pageTitle", "裁判を投稿");
+		model.addAttribute("categories", TrialCategory.values());
 		model.addAttribute("isAuthenticated", isAuthenticated(authentication));
 	}
 

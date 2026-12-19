@@ -19,6 +19,8 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.context.WebApplicationContext;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import com.example.my_web_app.service.DatabaseUserDetailsService.UserPrincipal;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
@@ -31,6 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.xpath;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -141,7 +144,7 @@ class AuthenticationAndSubmissionControllerTest {
 						.param("title", "裁判タイトル")
 						.param("situation", "状況")
 						.param("claimA", "Aの主張")
-						.param("claimB", "Bの主張"))
+						.param("category", "OTHER").param("claimB", "Bの主張"))
 				.andExpect(status().is3xxRedirection());
 
 		assertThat(countTrials()).isZero();
@@ -156,7 +159,7 @@ class AuthenticationAndSubmissionControllerTest {
 						.param("title", " ")
 						.param("situation", "")
 						.param("claimA", "a".repeat(501))
-						.param("claimB", "b".repeat(501)))
+						.param("category", "OTHER").param("claimB", "b".repeat(501)))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("タイトル")))
 				.andExpect(content().string(containsString("状況")))
@@ -175,6 +178,86 @@ class AuthenticationAndSubmissionControllerTest {
 				.andExpect(content().string(containsString("action=\"/logout\"")))
 				.andExpect(content().string(containsString(
 						"実名・住所・電話番号・連絡先など、個人を特定できる情報を書かないでください")));
+	}
+
+	@Test
+	void trialFormOffersFiveCategoriesUnselectedAndAcceptsCommentsByDefault() throws Exception {
+		mockMvc.perform(get("/trials/new").accept(MediaType.TEXT_HTML).with(user("form-user")))
+				.andExpect(status().isOk())
+				.andExpect(xpath("count(//select[@id='category']/option[@value!=''])").number(5.0))
+				.andExpect(xpath("//select[@id='category']/option[@value='CHEATING']").string("浮気"))
+				.andExpect(xpath("//select[@id='category']/option[@selected]").doesNotExist())
+				.andExpect(xpath("//input[@id='allowComments']/@checked").exists());
+	}
+
+	@Test
+	void trialSubmissionWithoutCategoryShowsErrorKeepsInputAndDoesNotSave() throws Exception {
+		mockMvc.perform(post("/trials")
+						.accept(MediaType.TEXT_HTML)
+						.with(user("category-user"))
+						.with(csrf())
+						.param("title", "残しておくタイトル")
+						.param("situation", "状況")
+						.param("claimA", "Aの主張")
+						.param("claimB", "Bの主張"))
+				.andExpect(status().isOk())
+				.andExpect(xpath("//p[@id='category-error']").string("カテゴリを選んでください"))
+				.andExpect(xpath("//input[@id='title']/@value").string("残しておくタイトル"));
+
+		assertThat(countTrials()).isZero();
+	}
+
+	@Test
+	void trialSubmissionWithUnknownCategoryIsRejectedWithoutSaving() throws Exception {
+		mockMvc.perform(post("/trials")
+						.accept(MediaType.TEXT_HTML)
+						.with(user("category-user"))
+						.with(csrf())
+						.param("title", "タイトル")
+						.param("situation", "状況")
+						.param("claimA", "Aの主張")
+						.param("claimB", "Bの主張")
+						.param("category", "XXX"))
+				.andExpect(status().isOk())
+				.andExpect(xpath("//p[@id='category-error']").string("カテゴリを選んでください"));
+
+		assertThat(countTrials()).isZero();
+	}
+
+	@Test
+	void trialSubmissionSavesCategoryAndCommentSetting() throws Exception {
+		long authorId = createUser("setting-author", "Passw0rd!");
+		UserPrincipal author = new UserPrincipal(authorId, "setting-author", "setting-author", "unused");
+
+		// An unchecked checkbox sends only Thymeleaf's hidden "_allowComments" marker.
+		mockMvc.perform(post("/trials")
+						.accept(MediaType.TEXT_HTML)
+						.with(user(author))
+						.with(csrf())
+						.param("title", "コメントなし")
+						.param("situation", "状況")
+						.param("claimA", "Aの主張")
+						.param("claimB", "Bの主張")
+						.param("category", "CHEATING")
+						.param("_allowComments", "on"))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/trials")
+						.accept(MediaType.TEXT_HTML)
+						.with(user(author))
+						.with(csrf())
+						.param("title", "コメントあり")
+						.param("situation", "状況")
+						.param("claimA", "Aの主張")
+						.param("claimB", "Bの主張")
+						.param("category", "MONEY")
+						.param("allowComments", "true")
+						.param("_allowComments", "on"))
+				.andExpect(status().is3xxRedirection());
+
+		assertThat(jdbcTemplate.queryForList(
+				"SELECT title || ':' || category || ':' || allow_comments FROM trials ORDER BY id",
+				String.class))
+				.containsExactly("コメントなし:CHEATING:false", "コメントあり:MONEY:true");
 	}
 
 	@Test
@@ -202,7 +285,7 @@ class AuthenticationAndSubmissionControllerTest {
 						.param("title", "投稿者IDの検証")
 						.param("situation", "状況")
 						.param("claimA", "Aの主張")
-						.param("claimB", "Bの主張")
+						.param("category", "OTHER").param("claimB", "Bの主張")
 						.param("authorId", Long.toString(spoofedAuthorId)))
 				.andExpect(status().is3xxRedirection())
 				.andReturn();

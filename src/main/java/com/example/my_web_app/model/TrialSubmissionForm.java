@@ -22,6 +22,11 @@ public class TrialSubmissionForm {
 	@CodePointSize(min = 1, max = 500, strip = true)
 	private String claimB;
 
+	@NotBlank(message = "カテゴリを選んでください")
+	private String category;
+
+	private boolean allowComments = true;
+
 	public String getTitle() {
 		return title;
 	}
@@ -52,5 +57,21 @@ public class TrialSubmissionForm {
 
 	public void setClaimB(String claimB) {
 		this.claimB = claimB;
+	}
+
+	public String getCategory() {
+		return category;
+	}
+
+	public void setCategory(String category) {
+		this.category = category;
+	}
+
+	public boolean isAllowComments() {
+		return allowComments;
+	}
+
+	public void setAllowComments(boolean allowComments) {
+		this.allowComments = allowComments;
 	}
 }

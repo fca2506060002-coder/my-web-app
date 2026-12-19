@@ -1,4 +1,4 @@
-﻿package com.example.my_web_app.controller;
+package com.example.my_web_app.controller;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +29,7 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.xpath;
 
@@ -64,8 +65,8 @@ class PublicTrialControllerTest {
     }
 
     @Test
-    void anonymousVisitorCanViewHomeTrialListWithoutAuthorUsernames() throws Exception {
-        long authorId = createUser("home-private-author");
+    void anonymousVisitorSeesAuthorNamesLinkedToUserPagesOnHome() throws Exception {
+        long authorId = createUser("home-author");
         createTrial(authorId, "first trial", "situation", "claim A", "claim B");
         createTrial(authorId, "second trial", "situation", "claim A", "claim B");
 
@@ -74,7 +75,30 @@ class PublicTrialControllerTest {
                 .andExpect(unauthenticated())
                 .andExpect(content().string(containsString("first trial")))
                 .andExpect(content().string(containsString("second trial")))
-                .andExpect(content().string(not(containsString("home-private-author"))));
+                .andExpect(xpath("(//a[@class='author-link'])[1]").string("home-author"))
+                .andExpect(xpath("(//a[@class='author-link'])[1]/@href").string("/users/" + authorId))
+                .andExpect(xpath("(//span[@class='category-badge'])[1]").string("その他"));
+    }
+
+    @Test
+    void homeCategoryFilterShowsOnlyThatCategory() throws Exception {
+        long authorId = createUser("filter-author");
+        createTrialWith(authorId, "cheating trial", "CHEATING", true);
+        createTrialWith(authorId, "money trial", "MONEY", true);
+
+        mockMvc.perform(get("/").param("category", "CHEATING").with(anonymous()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("cheating trial")))
+                .andExpect(content().string(not(containsString("money trial"))))
+                .andExpect(xpath("//nav[@class='category-filter']/a[@aria-current='page']").string("浮気"))
+                .andExpect(xpath("//ul[@id='trial-list']/@data-category").string("CHEATING"));
+
+        mockMvc.perform(get("/").param("category", "VALUES").with(anonymous()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("このカテゴリの事件はまだありません。")));
+
+        mockMvc.perform(get("/").param("category", "XXX").with(anonymous()))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -92,21 +116,80 @@ class PublicTrialControllerTest {
     }
 
     @Test
-    void anonymousVisitorCanViewTrialDetailsWithoutAuthorUsername() throws Exception {
-        long authorId = createUser("detail-private-author");
-        long trialId = createTrial(authorId, "test trial", "situation", "claim A", "claim B");
+    void anonymousVisitorSeesTrialDetailsWithCategoryAndLinkedAuthor() throws Exception {
+        long authorId = createUser("detail-author-name");
+        long trialId = createTrialWith(authorId, "test trial", "MONEY", true);
 
         mockMvc.perform(get("/trials/{id}", trialId).with(anonymous()))
                 .andExpect(status().isOk())
                 .andExpect(unauthenticated())
                 .andExpect(content().string(containsString("test trial")))
-                .andExpect(content().string(containsString("situation")))
-                .andExpect(content().string(containsString("claim A")))
-                .andExpect(content().string(containsString("claim B")))
                 .andExpect(xpath("//*[@data-testid='vote-form']").doesNotExist())
                 .andExpect(xpath("//*[@data-testid='vote-results-link']/@href")
                         .string("/trials/" + trialId + "/results"))
-                .andExpect(content().string(not(containsString("detail-private-author"))));
+                .andExpect(xpath("//*[@data-testid='trial-category']").string("お金"))
+                .andExpect(xpath("//*[@data-testid='trial-author']").string("detail-author-name"))
+                .andExpect(xpath("//*[@data-testid='trial-author']/@href").string("/users/" + authorId))
+                .andExpect(xpath("//*[@data-testid='comments-closed']").doesNotExist());
+    }
+
+    @Test
+    void trialClosedToCommentsHidesTheFormAndShowsANotice() throws Exception {
+        long authorId = createUser("closed-author");
+        long viewerId = createUser("closed-viewer");
+        long trialId = createTrialWith(authorId, "closed trial", "OTHER", false);
+        UserPrincipal viewer = new UserPrincipal(viewerId, "closed-viewer", "closed-viewer", "test-password-hash");
+
+        mockMvc.perform(get("/trials/{id}", trialId).with(user(viewer)))
+                .andExpect(status().isOk())
+                .andExpect(xpath("//*[@data-testid='comments-closed']")
+                        .string("この事件はコメントを受け付けていません"))
+                .andExpect(xpath("//*[@data-testid='comment-form']").doesNotExist());
+    }
+
+    @Test
+    void commentOnTrialClosedToCommentsIsForbiddenAndNotSaved() throws Exception {
+        long authorId = createUser("closed-post-author");
+        long viewerId = createUser("closed-post-viewer");
+        long trialId = createTrialWith(authorId, "closed trial", "OTHER", false);
+        UserPrincipal viewer = new UserPrincipal(
+                viewerId, "closed-post-viewer", "closed-post-viewer", "test-password-hash");
+
+        mockMvc.perform(post("/trials/{id}/comments", trialId)
+                        .with(user(viewer))
+                        .with(csrf())
+                        .param("body", "hello"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/trials/{id}/comments", trialId)
+                        .with(user(viewer))
+                        .with(csrf())
+                        .param("body", ""))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/trials/{id}/comments", trialId)
+                        .with(anonymous())
+                        .with(csrf())
+                        .param("body", "hello"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+
+        assertThat(countComments(trialId)).isZero();
+    }
+
+    @Test
+    void commentOnTrialOpenToCommentsIsStillSaved() throws Exception {
+        long authorId = createUser("open-post-author");
+        long viewerId = createUser("open-post-viewer");
+        long trialId = createTrialWith(authorId, "open trial", "OTHER", true);
+        UserPrincipal viewer = new UserPrincipal(
+                viewerId, "open-post-viewer", "open-post-viewer", "test-password-hash");
+
+        mockMvc.perform(post("/trials/{id}/comments", trialId)
+                        .with(user(viewer))
+                        .with(csrf())
+                        .param("body", "hello"))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(countComments(trialId)).isEqualTo(1);
     }
 
     @Test
@@ -208,10 +291,23 @@ class PublicTrialControllerTest {
 
     private long createTrial(long authorId, String title, String situation, String claimA, String claimB) {
         return jdbcTemplate.queryForObject("""
-                INSERT INTO trials (author_id, title, situation, claim_a, claim_b)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO trials (author_id, title, situation, claim_a, claim_b, category)
+                VALUES (?, ?, ?, ?, ?, 'OTHER')
                 RETURNING id
                 """, Long.class, authorId, title, situation, claimA, claimB);
+    }
+
+    private long createTrialWith(long authorId, String title, String category, boolean allowComments) {
+        return jdbcTemplate.queryForObject("""
+                INSERT INTO trials (author_id, title, situation, claim_a, claim_b, category, allow_comments)
+                VALUES (?, ?, 'situation', 'claim A', 'claim B', ?, ?)
+                RETURNING id
+                """, Long.class, authorId, title, category, allowComments);
+    }
+
+    private int countComments(long trialId) {
+        return jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM comments WHERE trial_id = ?", Integer.class, trialId);
     }
 
     private void insertVotes(long trialId, int aBadVotes, int bBadVotes, int neitherVotes) {

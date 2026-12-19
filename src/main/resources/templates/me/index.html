@@ -6,13 +6,38 @@
     <div class="feed-heading">
         <h1 id="my-page-heading">マイページ</h1>
         <p><span th:text="${myPage.username}">ユーザー名</span> の投稿</p>
+        <p class="profile-stats">
+            <span>フォロー中 <strong data-testid="following-count" th:text="${myPage.followingCount()}">0</strong></span>
+            <span>フォロワー <strong data-testid="follower-count" th:text="${myPage.followerCount()}">0</strong></span>
+        </p>
     </div>
+
+    <section class="follow-section" aria-labelledby="following-heading">
+        <h2 id="following-heading">フォロー中</h2>
+        <p class="empty-state" th:if="${#lists.isEmpty(myPage.following)}">まだいません。</p>
+        <ul class="user-list" data-testid="following-list" th:unless="${#lists.isEmpty(myPage.following)}">
+            <li th:each="user : ${myPage.following}">
+                <a class="author-link" th:href="@{/users/{id}(id=${user.id})}" th:text="${user.username}">ユーザー名</a>
+            </li>
+        </ul>
+    </section>
+
+    <section class="follow-section" aria-labelledby="followers-heading">
+        <h2 id="followers-heading">フォロワー</h2>
+        <p class="empty-state" th:if="${#lists.isEmpty(myPage.followers)}">まだいません。</p>
+        <ul class="user-list" data-testid="follower-list" th:unless="${#lists.isEmpty(myPage.followers)}">
+            <li th:each="user : ${myPage.followers}">
+                <a class="author-link" th:href="@{/users/{id}(id=${user.id})}" th:text="${user.username}">ユーザー名</a>
+            </li>
+        </ul>
+    </section>
+
     <div class="feed-tabs"><span>自分の投稿</span></div>
     <p class="empty-state" th:if="${#lists.isEmpty(myPage.trials)}">投稿した裁判はありません。</p>
     <div th:replace="~{fragments/trial-list :: trialList(${myPage.trials}, '', '', false)}">
         <ul id="trial-list"></ul>
     </div>
-    <script th:src="@{/js/home.js}" defer></script>
+    <script th:src="@{/js/home.js}" defer="defer"></script>
 </section>
 </body>
 </html>

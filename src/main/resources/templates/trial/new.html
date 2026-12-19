@@ -12,7 +12,7 @@
     <form th:action="@{/trials}" th:object="${trialSubmissionForm}" method="post">
         <div class="form-field">
             <label for="title">裁判タイトル（1〜100文字）</label>
-            <input id="title" type="text" th:field="*{title}" required
+            <input id="title" type="text" th:field="*{title}" required="required"
                    aria-describedby="title-error" />
             <p id="title-error" class="field-error"
                th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
@@ -20,7 +20,7 @@
 
         <div class="form-field">
             <label for="situation">状況説明（1〜1000文字）</label>
-            <textarea id="situation" th:field="*{situation}" rows="5" required
+            <textarea id="situation" th:field="*{situation}" rows="5" required="required"
                       aria-describedby="situation-error"></textarea>
             <p id="situation-error" class="field-error"
                th:if="${#fields.hasErrors('situation')}" th:errors="*{situation}"></p>
@@ -28,7 +28,7 @@
 
         <div class="form-field">
             <label for="claimA">A側の主張（1〜500文字）</label>
-            <textarea id="claimA" th:field="*{claimA}" rows="4" required
+            <textarea id="claimA" th:field="*{claimA}" rows="4" required="required"
                       aria-describedby="claim-a-error"></textarea>
             <p id="claim-a-error" class="field-error"
                th:if="${#fields.hasErrors('claimA')}" th:errors="*{claimA}"></p>
@@ -36,10 +36,27 @@
 
         <div class="form-field">
             <label for="claimB">B側の主張（1〜500文字）</label>
-            <textarea id="claimB" th:field="*{claimB}" rows="4" required
+            <textarea id="claimB" th:field="*{claimB}" rows="4" required="required"
                       aria-describedby="claim-b-error"></textarea>
             <p id="claim-b-error" class="field-error"
                th:if="${#fields.hasErrors('claimB')}" th:errors="*{claimB}"></p>
+        </div>
+
+        <div class="form-field">
+            <label for="category">カテゴリ</label>
+            <select id="category" th:field="*{category}" required="required"
+                    aria-describedby="category-error">
+                <option value="">選んでください</option>
+                <option th:each="option : ${categories}"
+                        th:value="${option.code()}" th:text="${option.label()}">浮気</option>
+            </select>
+            <p id="category-error" class="field-error"
+               th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></p>
+        </div>
+
+        <div class="form-field form-check">
+            <input id="allowComments" type="checkbox" th:field="*{allowComments}" />
+            <label for="allowComments">コメントを受け付ける</label>
         </div>
 
         <button class="button button-primary" type="submit">裁判を投稿する</button>

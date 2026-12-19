@@ -840,3 +840,134 @@ body > a[href="#main-content"] { color: #0f1419; }
 .like-button.is-liked, .like-button.is-liked .like-heart { color: #f45b91; }
 .detail-like { justify-content: flex-start; margin-block: 0.75rem 1rem; }
 .detail-like .like-button { padding-inline: 0; }
+
+/* ---- カテゴリ ---- */
+.category-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.category-filter a {
+    padding: 0.3rem 0.85rem;
+    color: var(--color-text);
+    font-size: 0.9rem;
+    font-weight: 650;
+    text-decoration: none;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+}
+
+.category-filter a:hover {
+    background: var(--color-surface-soft);
+}
+
+.category-filter a[aria-current="page"] {
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+}
+
+.trial-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.category-badge {
+    padding: 0.05rem 0.55rem;
+    color: var(--color-accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: var(--color-accent-soft);
+    border-radius: 999px;
+}
+
+.author-link {
+    color: var(--color-text);
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.author-link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+.form-field select {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.65rem 0.75rem;
+    color: var(--color-text);
+    font: inherit;
+    background: var(--color-surface);
+    border: 1px solid #536471;
+    border-radius: 0.5rem;
+}
+
+.form-field select:focus-visible {
+    border-color: var(--color-accent);
+    outline: 1px solid var(--color-accent);
+    outline-offset: 0;
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-check label {
+    margin: 0;
+}
+
+.form-check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--color-accent);
+}
+
+/* ---- ユーザーページ・フォロー ---- */
+.profile-stats {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0.5rem 0 0;
+    color: var(--color-muted);
+}
+
+.profile-stats strong {
+    color: var(--color-text);
+}
+
+.follow-form {
+    margin: 0.75rem 1rem;
+}
+
+.user-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.user-list li {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.follow-section {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.follow-section h2 {
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+}
+
+.follow-section .empty-state {
+    margin: 0 1rem 1rem;
+}

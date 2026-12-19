@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.View;
 
+import com.example.my_web_app.model.TrialCategory;
 import com.example.my_web_app.model.TrialDetail;
 import com.example.my_web_app.model.TrialResults;
 import com.example.my_web_app.model.TrialResults.ChoiceResult;
@@ -60,10 +61,11 @@ class PublicTrialControllerUnitTest {
 	}
 
 	@Test
-	void anonymousVisitorReceivesPublicTrialDetailsWithoutAuthorData() throws Exception {
+	void anonymousVisitorReceivesPublicTrialDetailsWithoutPrivateUserData() throws Exception {
 		TrialDetail trial = new TrialDetail(
 				12L, "タイトル", "状況", "Aの主張", "Bの主張",
-				OffsetDateTime.parse("2026-11-07T10:00:00Z"), 4L);
+				OffsetDateTime.parse("2026-11-07T10:00:00Z"), 4L,
+				3L, "author-name", TrialCategory.OTHER, true);
 		when(trialQueryService.findPublicTrialDetail(12L)).thenReturn(Optional.of(trial));
 
 		MvcResult result = mockMvc.perform(get("/trials/12"))

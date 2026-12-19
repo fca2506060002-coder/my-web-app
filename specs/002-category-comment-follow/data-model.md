@@ -13,7 +13,7 @@
 
 - 既存の項目（`id`、`author_id`、`title`、`situation`、`claim_a`、`claim_b`、`created_at`）は変更しない。
 - どちらの項目も、投稿後に変更する手段はない（編集機能がないため）。
-- 索引：`trials_category_created_idx (category, created_at DESC, id DESC)`（V5）
+- 索引：`idx_trials_category_created_at_id (category, created_at DESC, id DESC)`（V5）
 
 ### カテゴリの値（`TrialCategory`）
 
@@ -43,7 +43,7 @@
 
 - 主キー：`(follower_id, followed_id)`。同じ組み合わせは1行だけ（二重フォローを防ぐ）。
 - `CHECK (follower_id <> followed_id)`：自分自身はフォローできない。
-- 索引：`follows_followed_idx (followed_id)`。フォロワーを数える・一覧にするときに使う。
+- 索引：`idx_follows_followed_id (followed_id)`。フォロワーを数える・一覧にするときに使う。
 
 ### 状態の移り変わり
 

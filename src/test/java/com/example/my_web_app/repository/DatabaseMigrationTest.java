@@ -1,4 +1,4 @@
-﻿package com.example.my_web_app.repository;
+package com.example.my_web_app.repository;
 
 import java.sql.SQLException;
 
@@ -40,7 +40,7 @@ class DatabaseMigrationTest {
 				.locations("classpath:db/migration")
 				.load()
 				.migrate();
-		assertThat(result.migrationsExecuted).isEqualTo(4);
+		assertThat(result.migrationsExecuted).isEqualTo(7);
 	}
 
 	@AfterAll
@@ -50,11 +50,11 @@ class DatabaseMigrationTest {
 
 	@BeforeEach
 	void clearMigratedTables() {
-		jdbcTemplate.execute("TRUNCATE TABLE comments, votes, likes, trials, users RESTART IDENTITY");
+		jdbcTemplate.execute("TRUNCATE TABLE comments, votes, likes, trials, users RESTART IDENTITY CASCADE");
 	}
 
 	@Test
-	void appliesAllMigrationsOnceAndCreatesExactlyFiveTables() {
+	void appliesAllMigrationsOnceAndCreatesExactlySixTables() {
 		assertThat(jdbcTemplate.queryForObject("SHOW server_version", String.class)).startsWith("17.");
 		assertThat(jdbcTemplate.queryForList("""
 				SELECT table_name
@@ -63,13 +63,13 @@ class DatabaseMigrationTest {
 				  AND table_type = 'BASE TABLE'
 				  AND table_name <> 'flyway_schema_history'
 				ORDER BY table_name
-				""", String.class)).containsExactly("comments", "likes", "trials", "users", "votes");
+				""", String.class)).containsExactly("comments", "follows", "likes", "trials", "users", "votes");
 		assertThat(jdbcTemplate.queryForList("""
 				SELECT version
 				FROM flyway_schema_history
 				WHERE success = TRUE
 				ORDER BY installed_rank
-				""", String.class)).containsExactly("1", "2", "3", "4");
+				""", String.class)).containsExactly("1", "2", "3", "4", "5", "6", "7");
 		assertThat(jdbcTemplate.queryForObject("""
 				SELECT COUNT(*)
 				FROM flyway_schema_history
@@ -93,7 +93,7 @@ class DatabaseMigrationTest {
 				""", String.class)).containsExactlyInAnyOrder(
 				"users.id", "users.username", "users.username_normalized", "users.password_hash", "users.created_at",
 				"trials.id", "trials.author_id", "trials.title", "trials.situation", "trials.claim_a",
-				"trials.claim_b", "trials.created_at",
+				"trials.claim_b", "trials.created_at", "trials.category", "trials.allow_comments",
 				"votes.user_id", "votes.trial_id", "votes.choice", "votes.created_at", "votes.updated_at",
 				"likes.user_id", "likes.trial_id", "likes.created_at");
 
@@ -162,8 +162,8 @@ class DatabaseMigrationTest {
 		long authorId = insertUser("author", "author");
 		assertSqlState("23502",
 				() -> jdbcTemplate.update("""
-						INSERT INTO trials (author_id, title, situation, claim_a, claim_b)
-						VALUES (?, NULL, 'situation', 'claim a', 'claim b')
+						INSERT INTO trials (author_id, title, situation, claim_a, claim_b, category)
+						VALUES (?, NULL, 'situation', 'claim a', 'claim b', 'OTHER')
 						""", authorId),
 				"trials.title must be NOT NULL");
 		long trialId = insertTrial(authorId, "title", "situation", "claim a", "claim b");
@@ -261,8 +261,8 @@ class DatabaseMigrationTest {
 
 	private long insertTrial(long authorId, String title, String situation, String claimA, String claimB) {
 		return jdbcTemplate.queryForObject("""
-				INSERT INTO trials (author_id, title, situation, claim_a, claim_b)
-				VALUES (?, ?, ?, ?, ?)
+				INSERT INTO trials (author_id, title, situation, claim_a, claim_b, category)
+				VALUES (?, ?, ?, ?, ?, 'OTHER')
 				RETURNING id
 				""", Long.class, authorId, title, situation, claimA, claimB);
 	}

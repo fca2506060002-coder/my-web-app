@@ -198,8 +198,8 @@ class LikeControllerTest {
 
 	private long createTrial(long authorId) {
 		return jdbcTemplate.queryForObject("""
-				INSERT INTO trials (author_id, title, situation, claim_a, claim_b)
-				VALUES (?, 'title', 'situation', 'claim a', 'claim b')
+				INSERT INTO trials (author_id, title, situation, claim_a, claim_b, category)
+				VALUES (?, 'title', 'situation', 'claim a', 'claim b', 'OTHER')
 				RETURNING id
 				""", Long.class, authorId);
 	}

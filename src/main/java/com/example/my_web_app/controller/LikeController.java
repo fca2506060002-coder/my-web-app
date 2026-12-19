@@ -1,4 +1,4 @@
-﻿package com.example.my_web_app.controller;
+package com.example.my_web_app.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

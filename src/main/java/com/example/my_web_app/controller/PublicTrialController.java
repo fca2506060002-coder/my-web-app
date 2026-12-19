@@ -74,6 +74,9 @@ public class PublicTrialController {
 		}
 		TrialDetail trial = trialQueryService.findPublicTrialDetail(trialId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		if (!trial.allowComments()) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+		}
 		if (bindingResult.hasErrors()) {
 			ModelAndView modelAndView = detail(trialId, authentication);
 			modelAndView.addObject("commentForm", form);

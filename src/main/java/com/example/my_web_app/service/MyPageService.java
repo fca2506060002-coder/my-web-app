@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.my_web_app.model.MyPage;
+import com.example.my_web_app.repository.FollowRepository;
 import com.example.my_web_app.repository.TrialRepository;
 import com.example.my_web_app.repository.UserRepository;
 
@@ -14,10 +15,15 @@ public class MyPageService {
 
 	private final UserRepository userRepository;
 	private final TrialRepository trialRepository;
+	private final FollowRepository followRepository;
 
-	public MyPageService(UserRepository userRepository, TrialRepository trialRepository) {
+	public MyPageService(
+			UserRepository userRepository,
+			TrialRepository trialRepository,
+			FollowRepository followRepository) {
 		this.userRepository = userRepository;
 		this.trialRepository = trialRepository;
+		this.followRepository = followRepository;
 	}
 
 	public MyPage getMyPage(long userId) {
@@ -27,7 +33,11 @@ public class MyPageService {
 
 		String username = userRepository.findUsernameById(userId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-		return new MyPage(username, trialRepository.findTrialsByAuthorId(userId));
+		return new MyPage(
+				username,
+				trialRepository.findTrialsByAuthorId(userId),
+				followRepository.findFollowing(userId),
+				followRepository.findFollowers(userId));
 	}
 
 	@Transactional
