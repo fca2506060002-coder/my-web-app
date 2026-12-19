@@ -131,6 +131,46 @@ class LikeControllerTest {
 	}
 
 	@Test
+	void acceptsLikeFromHomeAndRedirectsBackToHome() throws Exception {
+		mockMvc.perform(post("/trials/{id}/like", trialId)
+						.accept(MediaType.TEXT_HTML)
+						.with(user(voter))
+						.with(csrf())
+						.param("liked", "true")
+						.param("returnTo", "/?focus=like-" + trialId))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/?focus=like-" + trialId));
+
+		verify(likeService).setLiked(voterId, trialId, true);
+	}
+
+	@Test
+	void ignoresExternalReturnToAndRedirectsToDetail() throws Exception {
+		mockMvc.perform(post("/trials/{id}/like", trialId)
+						.accept(MediaType.TEXT_HTML)
+						.with(user(voter))
+						.with(csrf())
+						.param("liked", "true")
+						.param("returnTo", "//evil.example/"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/trials/" + trialId));
+	}
+
+	@Test
+	void returnsJsonForAsyncLikeWithoutRedirect() throws Exception {
+		mockMvc.perform(post("/trials/{id}/like", trialId)
+						.with(user(voter))
+						.with(csrf())
+						.header("X-Requested-With", "XMLHttpRequest")
+						.param("liked", "true")
+						.param("returnTo", "/?focus=like-" + trialId))
+				.andExpect(status().isOk())
+				.andExpect(content().json("{\"liked\":true}"));
+
+		verify(likeService).setLiked(voterId, trialId, true);
+	}
+
+	@Test
 	void rejectsAuthorOperation() throws Exception {
 		doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN))
 				.when(likeService).setLiked(authorId, trialId, true);
