@@ -15,9 +15,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import com.example.my_web_app.model.BalanceVerdict;
+import com.example.my_web_app.model.BalanceView;
 import com.example.my_web_app.model.TrialDetail;
 import com.example.my_web_app.model.TrialResults;
 import com.example.my_web_app.repository.TrialRepository;
+import com.example.my_web_app.repository.VoteRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -59,7 +62,10 @@ class TrialQueryServiceTest {
 				RETURNING id
 				""", Long.class, authorId,
 				OffsetDateTime.of(2026, 11, 1, 0, 0, 0, 0, ZoneOffset.UTC));
-		trialQueryService = new TrialQueryService(new TrialRepository(jdbcTemplate));
+		trialQueryService = new TrialQueryService(
+				new TrialRepository(jdbcTemplate),
+				new VoteRepository(jdbcTemplate),
+				new BalanceVerdictCalculator());
 	}
 
 	@Test
@@ -124,6 +130,102 @@ class TrialQueryServiceTest {
 		assertThat(trialQueryService.findTrialResults(Long.MAX_VALUE)).isEmpty();
 	}
 
+	@Test
+	void visitorSeesResultsButCannotVote() {
+		insertSpecExampleVotes();
+
+		BalanceView balance = trialQueryService.findBalanceView(trialId, null).orElseThrow();
+
+		assertThat(balance.trialId()).isEqualTo(trialId);
+		assertThat(balance.canVote()).isFalse();
+		assertThat(balance.showResults()).isTrue();
+		assertThat(balance.verdict()).isEqualTo(BalanceVerdict.A_BAD);
+		assertThat(balance.tiltDegrees()).isEqualTo(-7.2);
+		assertThat(balance.myChoice()).isEmpty();
+		assertThat(balance.results().totalVotes()).isEqualTo(10);
+	}
+
+	@Test
+	void authorSeesResultsButCannotVote() {
+		insertSpecExampleVotes();
+
+		BalanceView balance = trialQueryService.findBalanceView(trialId, authorId).orElseThrow();
+
+		assertThat(balance.canVote()).isFalse();
+		assertThat(balance.showResults()).isTrue();
+		assertThat(balance.verdict()).isEqualTo(BalanceVerdict.A_BAD);
+		assertThat(balance.tiltDegrees()).isEqualTo(-7.2);
+		assertThat(balance.myChoice()).isEmpty();
+	}
+
+	@Test
+	void loggedInViewerWhoHasNotVotedCanVoteButSeesALevelBalanceWithNoVerdict() {
+		insertSpecExampleVotes();
+		long viewerId = createUser("not-voted-viewer");
+
+		BalanceView balance = trialQueryService.findBalanceView(trialId, viewerId).orElseThrow();
+
+		assertThat(balance.canVote()).isTrue();
+		assertThat(balance.showResults()).isFalse();
+		assertThat(balance.verdict()).isEqualTo(BalanceVerdict.NONE);
+		assertThat(balance.tiltDegrees()).isZero();
+		assertThat(balance.myChoice()).isEmpty();
+	}
+
+	@Test
+	void loggedInViewerWhoVotedSeesResultsAndTheirOwnChoice() {
+		insertSpecExampleVotes();
+		long viewerId = createUser("voted-viewer");
+		vote(viewerId, "B_BAD");
+
+		BalanceView balance = trialQueryService.findBalanceView(trialId, viewerId).orElseThrow();
+
+		assertThat(balance.canVote()).isTrue();
+		assertThat(balance.showResults()).isTrue();
+		assertThat(balance.myChoice()).contains("B_BAD");
+		assertThat(balance.results().totalVotes()).isEqualTo(11);
+		assertThat(balance.verdict()).isEqualTo(BalanceVerdict.A_BAD);
+		// A=6, B=3, N=2: 18 x (6 - 3) / 11 = 4.909... -> -4.9
+		assertThat(balance.tiltDegrees()).isEqualTo(-4.9);
+	}
+
+	@Test
+	void changingTheVoteReplacesTheChoiceAndTheVerdict() {
+		long viewerId = createUser("changing-viewer");
+		vote(viewerId, "A_BAD");
+		vote(viewerId, "B_BAD");
+
+		BalanceView balance = trialQueryService.findBalanceView(trialId, viewerId).orElseThrow();
+
+		assertThat(balance.myChoice()).contains("B_BAD");
+		assertThat(balance.results().totalVotes()).isEqualTo(1);
+		assertThat(balance.verdict()).isEqualTo(BalanceVerdict.B_BAD);
+		assertThat(balance.tiltDegrees()).isEqualTo(18.0);
+	}
+
+	@Test
+	void visitorSeesNoVerdictWhenNobodyHasVoted() {
+		BalanceView balance = trialQueryService.findBalanceView(trialId, null).orElseThrow();
+
+		assertThat(balance.showResults()).isTrue();
+		assertThat(balance.verdict()).isEqualTo(BalanceVerdict.NONE);
+		assertThat(balance.tiltDegrees()).isZero();
+		assertThat(balance.results().totalVotes()).isZero();
+	}
+
+	@Test
+	void returnsEmptyBalanceForUnknownTrialId() {
+		assertThat(trialQueryService.findBalanceView(Long.MAX_VALUE, null)).isEmpty();
+		assertThat(trialQueryService.findBalanceView(Long.MAX_VALUE, authorId)).isEmpty();
+	}
+
+	// A=6, B=2, N=2: the spec US2-1 example (verdict A_BAD, tilt -7.2).
+	private void insertSpecExampleVotes() {
+		insertVotes("A_BAD", 6);
+		insertVotes("B_BAD", 2);
+		insertVotes("NEITHER", 2);
+	}
+
 	private void insertVotes(String choice, int count) {
 		for (int index = 0; index < count; index++) {
 			long voterId = createUser(choice.toLowerCase() + "-voter-" + index);
@@ -131,6 +233,10 @@ class TrialQueryServiceTest {
 					"INSERT INTO votes (user_id, trial_id, choice) VALUES (?, ?, ?)",
 					voterId, trialId, choice);
 		}
+	}
+
+	private void vote(long voterId, String choice) {
+		new VoteRepository(jdbcTemplate).upsertVote(voterId, trialId, choice);
 	}
 
 	private long createUser(String username) {

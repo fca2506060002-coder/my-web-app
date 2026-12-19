@@ -15,6 +15,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import jakarta.validation.Valid;
 
+import com.example.my_web_app.model.BalanceView;
 import com.example.my_web_app.model.CommentForm;
 import com.example.my_web_app.model.TrialDetail;
 import com.example.my_web_app.model.TrialResults;
@@ -50,6 +51,9 @@ public class PublicTrialController {
 				&& trialQueryService.isTrialAuthor(trialId, userPrincipal.id());
 		boolean isLiked = isAuthenticated
 				&& likeService.isLiked(userPrincipal.id(), trialId);
+		BalanceView balance = trialQueryService
+				.findBalanceView(trialId, isAuthenticated ? userPrincipal.id() : null)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
 		ModelAndView modelAndView = new ModelAndView("trial/detail");
 		modelAndView.addObject("trial", trial);
@@ -57,6 +61,7 @@ public class PublicTrialController {
 		modelAndView.addObject("isAuthenticated", isAuthenticated);
 		modelAndView.addObject("isAuthor", isAuthor);
 		modelAndView.addObject("isLiked", isLiked);
+		modelAndView.addObject("balance", balance);
 		modelAndView.addObject("comments", commentService.findByTrialId(trialId));
 		modelAndView.addObject("commentForm", new CommentForm());
 		return modelAndView;

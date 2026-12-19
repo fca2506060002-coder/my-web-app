@@ -15,6 +15,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.View;
 
+import com.example.my_web_app.model.BalanceVerdict;
+import com.example.my_web_app.model.BalanceView;
 import com.example.my_web_app.model.TrialCategory;
 import com.example.my_web_app.model.TrialDetail;
 import com.example.my_web_app.model.TrialResults;
@@ -67,6 +69,15 @@ class PublicTrialControllerUnitTest {
 				OffsetDateTime.parse("2026-11-07T10:00:00Z"), 4L,
 				3L, "author-name", TrialCategory.OTHER, true);
 		when(trialQueryService.findPublicTrialDetail(12L)).thenReturn(Optional.of(trial));
+		BalanceView balance = new BalanceView(
+				12L,
+				new TrialResults(
+						0,
+						new ChoiceResult(0, Optional.empty()),
+						new ChoiceResult(0, Optional.empty()),
+						new ChoiceResult(0, Optional.empty())),
+				BalanceVerdict.NONE, 0.0, Optional.empty(), false, true);
+		when(trialQueryService.findBalanceView(12L, null)).thenReturn(Optional.of(balance));
 
 		MvcResult result = mockMvc.perform(get("/trials/12"))
 				.andExpect(status().isOk())
@@ -78,8 +89,10 @@ class PublicTrialControllerUnitTest {
 				.containsEntry("trial", trial)
 				.containsEntry("pageTitle", "タイトル")
 				.containsEntry("isAuthenticated", false)
+				.containsEntry("balance", balance)
 				.doesNotContainKeys("username", "author", "email", "password");
 		verify(trialQueryService).findPublicTrialDetail(12L);
+		verify(trialQueryService).findBalanceView(12L, null);
 	}
 
 	@Test

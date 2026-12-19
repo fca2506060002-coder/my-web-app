@@ -971,3 +971,231 @@ body > a[href="#main-content"] { color: #0f1419; }
 .follow-section .empty-state {
     margin: 0 1rem 1rem;
 }
+
+/* 天秤投票 (spec 003, contracts/balance-fragment.md)
+   The stage is a 360 x 260 box; the percentages below are positions in that box.
+   The beam turns by --tilt around the pivot (180, 60). Each pan turns with the beam around
+   the same pivot, and its picture turns back by -tilt so the strings always hang straight down. */
+.balance {
+    --balance-metal: #d4a73a;
+    --balance-dish: #2a2410;
+    --balance-devil: #c0262d;
+    --balance-devil-dark: #5c0d12;
+    --balance-turn: 600ms;
+    --balance-move: 400ms;
+}
+
+.balance-stage {
+    position: relative;
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto;
+    aspect-ratio: 360 / 260;
+}
+
+.balance-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.balance-metal { fill: var(--balance-metal); }
+.balance-pivot { fill: var(--balance-devil-dark); }
+
+.balance-beam {
+    transform-origin: 180px 60px;
+    transform: rotate(var(--tilt));
+    transition: transform var(--balance-turn) ease;
+}
+
+.balance-controls {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+}
+
+.balance-pan,
+.balance-devil {
+    position: absolute;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 0.75rem;
+}
+
+button.balance-pan,
+button.balance-devil {
+    cursor: pointer;
+}
+
+button.balance-pan:hover,
+button.balance-devil:hover {
+    background: var(--color-accent-soft);
+}
+
+button.balance-pan:focus-visible,
+button.balance-devil:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.balance-pan {
+    top: 23.0769%;
+    width: 30.5556%;
+    height: 38.4615%;
+    transform: rotate(var(--tilt));
+    transition: transform var(--balance-turn) ease, translate var(--balance-move) ease var(--balance-turn);
+}
+
+.balance-pan-a {
+    left: 4.1667%;
+    transform-origin: 150% 0;
+}
+
+.balance-pan-b {
+    left: 65.2778%;
+    transform-origin: -50% 0;
+}
+
+.balance-pan-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform-origin: 50% 0;
+    transform: rotate(calc(-1 * var(--tilt)));
+    transition: transform var(--balance-turn) ease;
+}
+
+.balance-string {
+    fill: none;
+    stroke: var(--balance-metal);
+    stroke-width: 2;
+}
+
+.balance-dish {
+    fill: var(--balance-dish);
+    stroke: var(--balance-metal);
+    stroke-width: 3;
+}
+
+.balance-letter {
+    fill: var(--balance-metal);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* The pan judged bad floats up above the devil after the beam has tilted. */
+[data-verdict="A_BAD"] .balance-pan-a {
+    transform: none;
+    translate: 100% -45%;
+}
+
+[data-verdict="B_BAD"] .balance-pan-b {
+    transform: none;
+    translate: -100% -45%;
+}
+
+[data-verdict="A_BAD"] .balance-pan-a .balance-pan-art,
+[data-verdict="B_BAD"] .balance-pan-b .balance-pan-art {
+    transform: none;
+}
+
+.balance-devil {
+    top: 57.6923%;
+    left: 37.5%;
+    width: 25%;
+    height: 38.4615%;
+}
+
+.balance-devil-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.devil-body { fill: var(--balance-devil); }
+.devil-dark { fill: var(--balance-devil-dark); }
+.devil-eye { fill: #ffd23f; }
+.devil-fang { fill: #ffffff; }
+
+.devil-tail,
+.devil-line {
+    fill: none;
+    stroke: var(--balance-devil-dark);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.devil-tail { stroke: var(--balance-devil); }
+
+/* Marks the viewer's own vote (FR-011). */
+.balance-pan[aria-pressed="true"] .balance-dish {
+    fill: var(--color-accent-soft-solid);
+    stroke: var(--color-accent);
+}
+
+.balance-pan[aria-pressed="true"] .balance-letter {
+    fill: var(--color-accent);
+}
+
+.balance-devil[aria-pressed="true"] .balance-devil-art {
+    filter: drop-shadow(0 0 6px var(--color-accent));
+}
+
+.balance-verdict {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 30%;
+    margin: 0;
+    transform: translateX(-50%);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.balance-counts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    max-width: 26rem;
+    margin: 0.5rem auto 0;
+}
+
+.balance-count {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+#balance-status:empty {
+    display: none;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .balance-beam,
+    .balance-pan,
+    .balance-pan-art {
+        transition: none;
+    }
+}

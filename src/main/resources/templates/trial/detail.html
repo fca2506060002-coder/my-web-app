@@ -43,18 +43,8 @@
         <button class="button button-secondary" type="submit">投稿を削除する</button>
     </form>
 
-    <section class="content-panel" th:if="${isAuthenticated and !isAuthor}" aria-labelledby="vote-heading">
-        <h2 id="vote-heading">投票する</h2>
-        <form data-testid="vote-form" th:action="@{/trials/{id}/vote(id=${trial.id})}" method="post">
-            <fieldset>
-                <legend>この投稿について、最も近い意見を選んでください。</legend>
-                <div><input id="choice-a-bad" type="radio" name="choice" value="A_BAD" required="required" /><label for="choice-a-bad">Aが悪い</label></div>
-                <div><input id="choice-b-bad" type="radio" name="choice" value="B_BAD" /><label for="choice-b-bad">Bが悪い</label></div>
-                <div><input id="choice-neither" type="radio" name="choice" value="NEITHER" /><label for="choice-neither">どちらも悪くない</label></div>
-            </fieldset>
-            <button class="button button-primary" type="submit">投票する</button>
-        </form>
-    </section>
+    <section th:replace="~{fragments/balance :: balance(${balance})}"></section>
+    <p th:if="${!isAuthenticated}" data-testid="balance-login-hint"><a th:href="@{/login}">ログイン</a>すると投票できます。</p>
     <p th:if="${isAuthor}" role="status">あなたの投稿です。投票はできません。</p>
 
     <section id="comments" class="content-panel comments-panel" aria-labelledby="comments-heading">

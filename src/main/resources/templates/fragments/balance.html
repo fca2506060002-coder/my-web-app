@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  The balance scale on a trial page (spec 003). The ids, data attributes and data-testid values
+  follow specs/003-balance-vote/contracts/balance-fragment.md; JS, CSS and tests rely on them.
+-->
+<section th:fragment="balance(balance)" id="balance-vote" class="content-panel balance"
+         aria-labelledby="balance-heading"
+         th:data-verdict="${balance.verdict()}"
+         th:data-show-results="${balance.showResults()}"
+         th:data-can-vote="${balance.canVote()}"
+         th:style="|--tilt: ${balance.tiltDegrees() == 0 ? 0 : balance.tiltDegrees()}deg|">
+    <h2 id="balance-heading">判決</h2>
+
+    <div class="balance-stage">
+        <svg class="balance-frame" viewBox="0 0 360 260" aria-hidden="true" focusable="false">
+            <path class="balance-metal" d="M140 252 H220 L206 238 H154 Z" />
+            <rect class="balance-metal" x="176" y="60" width="8" height="180" rx="3" />
+            <circle class="balance-metal" cx="180" cy="50" r="9" />
+            <g class="balance-beam">
+                <rect class="balance-metal" x="66" y="56" width="228" height="8" rx="4" />
+                <circle class="balance-metal" cx="70" cy="60" r="6" />
+                <circle class="balance-metal" cx="290" cy="60" r="6" />
+                <circle class="balance-pivot" cx="180" cy="60" r="6" />
+            </g>
+        </svg>
+
+        <form th:if="${balance.canVote()}" id="balance-form" class="balance-controls" data-testid="vote-form"
+              th:action="@{/trials/{id}/vote(id=${balance.trialId()})}" method="post">
+            <button type="submit" name="choice" value="A_BAD" class="balance-pan balance-pan-a"
+                    aria-label="Aが悪い"
+                    th:attr="aria-pressed=${balance.myChoice().orElse('') == 'A_BAD'}">
+                <svg th:replace="~{fragments/balance :: panArt('A')}"></svg>
+            </button>
+            <button type="submit" name="choice" value="NEITHER" class="balance-devil"
+                    aria-label="どちらも悪くない"
+                    th:attr="aria-pressed=${balance.myChoice().orElse('') == 'NEITHER'}">
+                <svg th:replace="~{fragments/balance :: devilArt}"></svg>
+            </button>
+            <button type="submit" name="choice" value="B_BAD" class="balance-pan balance-pan-b"
+                    aria-label="Bが悪い"
+                    th:attr="aria-pressed=${balance.myChoice().orElse('') == 'B_BAD'}">
+                <svg th:replace="~{fragments/balance :: panArt('B')}"></svg>
+            </button>
+        </form>
+        <div th:unless="${balance.canVote()}" class="balance-controls" aria-hidden="true">
+            <div class="balance-pan balance-pan-a"><svg th:replace="~{fragments/balance :: panArt('A')}"></svg></div>
+            <div class="balance-devil"><svg th:replace="~{fragments/balance :: devilArt}"></svg></div>
+            <div class="balance-pan balance-pan-b"><svg th:replace="~{fragments/balance :: panArt('B')}"></svg></div>
+        </div>
+
+        <p th:if="${balance.showResults() and (balance.verdict().name() == 'DRAW' or balance.verdict().name() == 'NONE')}"
+           class="balance-verdict" data-testid="balance-verdict"
+           th:text="${balance.verdict().label()}">両成敗</p>
+    </div>
+
+    <p th:if="${balance.canVote()}" id="balance-status" role="status" aria-live="polite"></p>
+
+    <div th:if="${balance.showResults()}" class="balance-counts">
+        <p class="balance-count balance-count-a" data-testid="balance-count-a"><th:block th:replace="~{fragments/balance :: countText(${balance.results().aBad()})}" /></p>
+        <p class="balance-count balance-count-neither" data-testid="balance-count-neither"><th:block th:replace="~{fragments/balance :: countText(${balance.results().neither()})}" /></p>
+        <p class="balance-count balance-count-b" data-testid="balance-count-b"><th:block th:replace="~{fragments/balance :: countText(${balance.results().bBad()})}" /></p>
+    </div>
+    <p th:if="${balance.showResults()}" class="visually-hidden" data-testid="balance-summary">判決：<th:block th:text="${balance.verdict().label()}">Aが悪い</th:block>。Aが悪い <th:block th:replace="~{fragments/balance :: countText(${balance.results().aBad()})}" />、どちらも悪くない <th:block th:replace="~{fragments/balance :: countText(${balance.results().neither()})}" />、Bが悪い <th:block th:replace="~{fragments/balance :: countText(${balance.results().bBad()})}" /></p>
+</section>
+
+<!-- "6票（60%）". With no votes the percentage is empty, so only "0票" is shown. -->
+<th:block th:fragment="countText(choice)"
+          th:text="${choice.percentage().isPresent()} ? |${choice.voteCount()}票（${choice.percentage().get()}%）| : |${choice.voteCount()}票|">0票</th:block>
+
+<!-- A pan hanging from the beam end; the hook is at the top centre (55, 0). -->
+<svg th:fragment="panArt(letter)" class="balance-pan-art" viewBox="0 0 110 100" aria-hidden="true" focusable="false">
+    <path class="balance-string" d="M55 3 L10 68 M55 3 L100 68" />
+    <circle class="balance-metal" cx="55" cy="4" r="4" />
+    <path class="balance-dish" d="M3 68 H107 Q101 94 55 94 Q9 94 3 68 Z" />
+    <text class="balance-letter" x="55" y="88" text-anchor="middle" th:text="${letter}">A</text>
+</svg>
+
+<!-- The devil in the middle, standing for "どちらも悪くない". -->
+<svg th:fragment="devilArt" class="balance-devil-art" viewBox="0 0 90 100" aria-hidden="true" focusable="false">
+    <path class="devil-tail" d="M60 84 C86 88 88 62 76 54" />
+    <path class="devil-dark" d="M71 50 L82 46 L80 58 Z" />
+    <path class="devil-body" d="M24 98 Q45 50 66 98 Z" />
+    <path class="devil-dark" d="M27 30 L18 4 L39 21 Z" />
+    <path class="devil-dark" d="M63 30 L72 4 L51 21 Z" />
+    <circle class="devil-body" cx="45" cy="40" r="22" />
+    <path class="devil-line" d="M31 31 L41 35 M59 31 L49 35" />
+    <ellipse class="devil-eye" cx="37" cy="40" rx="3.5" ry="4.5" />
+    <ellipse class="devil-eye" cx="53" cy="40" rx="3.5" ry="4.5" />
+    <path class="devil-line" d="M35 50 Q45 59 55 50" />
+    <path class="devil-fang" d="M39 52 L41 57 L43 53 Z M47 53 L49 57 L51 52 Z" />
+</svg>
+</body>
+</html>

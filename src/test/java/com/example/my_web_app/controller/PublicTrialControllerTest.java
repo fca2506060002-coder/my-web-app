@@ -203,7 +203,7 @@ class PublicTrialControllerTest {
         mockMvc.perform(get("/trials/{id}", trialId).with(user(voter)))
                 .andExpect(status().isOk())
                 .andExpect(xpath("//*[@data-testid='vote-form']").exists())
-                .andExpect(xpath("//*[@data-testid='vote-form']//input[@name='choice']").nodeCount(3))
+                .andExpect(xpath("//*[@data-testid='vote-form']//button[@name='choice']").nodeCount(3))
                 .andExpect(xpath("//*[@data-testid='vote-form']//input[@name='_csrf']").exists())
                 .andExpect(xpath("//*[@data-testid='vote-results-link']/@href")
                         .string("/trials/" + trialId + "/results"));
@@ -230,7 +230,7 @@ class PublicTrialControllerTest {
         mockMvc.perform(get("/trials/{id}", trialId).session(session))
                 .andExpect(status().isOk())
                 .andExpect(xpath("//*[@data-testid='vote-form']").exists())
-                .andExpect(xpath("//*[@data-testid='vote-form']//input[@name='choice']").nodeCount(3))
+                .andExpect(xpath("//*[@data-testid='vote-form']//button[@name='choice']").nodeCount(3))
                 .andExpect(xpath("//*[@data-testid='vote-results-link']/@href")
                         .string("/trials/" + trialId + "/results"));
     }
@@ -248,6 +248,158 @@ class PublicTrialControllerTest {
                 .andExpect(xpath("//*[@data-testid='vote-results-link']/@href")
                         .string("/trials/" + trialId + "/results"))
                 .andExpect(content().string(containsString("あなたの投稿です。投票はできません。")));
+    }
+
+    @Test
+    void viewerWhoHasNotVotedGetsNoVoteCountsPercentagesOrVerdictInThePage() throws Exception {
+        long authorId = createUser("hidden-author");
+        long viewerId = createUser("hidden-viewer");
+        long trialId = createTrial(authorId, "test trial", "situation", "claim A", "claim B");
+        insertVotes(trialId, 6, 2, 2);
+        UserPrincipal viewer = new UserPrincipal(viewerId, "hidden-viewer", "hidden-viewer", "test-password-hash");
+
+        mockMvc.perform(get("/trials/{id}", trialId).with(user(viewer)))
+                .andExpect(status().isOk())
+                .andExpect(xpath("//section[@id='balance-vote']/@data-show-results").string("false"))
+                .andExpect(xpath("//section[@id='balance-vote']/@data-can-vote").string("true"))
+                .andExpect(xpath("//section[@id='balance-vote']/@data-verdict").string("NONE"))
+                .andExpect(xpath("//section[@id='balance-vote']/@style").string("--tilt: 0deg"))
+                .andExpect(xpath("//*[@data-testid='balance-verdict']").doesNotExist())
+                .andExpect(xpath("//*[@data-testid='balance-count-a']").doesNotExist())
+                .andExpect(xpath("//*[@data-testid='balance-count-neither']").doesNotExist())
+                .andExpect(xpath("//*[@data-testid='balance-count-b']").doesNotExist())
+                .andExpect(xpath("//*[@data-testid='balance-summary']").doesNotExist())
+                .andExpect(content().string(allOf(
+                        not(containsString("6票")),
+                        not(containsString("2票")),
+                        not(containsString("60%")),
+                        not(containsString("20%")),
+                        not(containsString("両成敗")),
+                        not(containsString("まだ投票がありません")),
+                        not(containsString("判決：")))));
+    }
+
+    @Test
+    void viewerWhoHasNotVotedSeesThreeVoteButtonsInOrderWithNoneSelected() throws Exception {
+        long authorId = createUser("buttons-author");
+        long viewerId = createUser("buttons-viewer");
+        long trialId = createTrial(authorId, "test trial", "situation", "claim A", "claim B");
+        UserPrincipal viewer = new UserPrincipal(viewerId, "buttons-viewer", "buttons-viewer", "test-password-hash");
+
+        mockMvc.perform(get("/trials/{id}", trialId).with(user(viewer)))
+                .andExpect(status().isOk())
+                .andExpect(xpath("//form[@id='balance-form']/@action").string("/trials/" + trialId + "/vote"))
+                .andExpect(xpath("//form[@id='balance-form']/@method").string("post"))
+                .andExpect(xpath("//form[@id='balance-form']//input[@name='_csrf']").exists())
+                .andExpect(xpath("(//form[@id='balance-form']//button)[1]/@value").string("A_BAD"))
+                .andExpect(xpath("(//form[@id='balance-form']//button)[1]/@aria-label").string("Aが悪い"))
+                .andExpect(xpath("(//form[@id='balance-form']//button)[2]/@value").string("NEITHER"))
+                .andExpect(xpath("(//form[@id='balance-form']//button)[2]/@aria-label").string("どちらも悪くない"))
+                .andExpect(xpath("(//form[@id='balance-form']//button)[3]/@value").string("B_BAD"))
+                .andExpect(xpath("(//form[@id='balance-form']//button)[3]/@aria-label").string("Bが悪い"))
+                .andExpect(xpath("//form[@id='balance-form']//button[@aria-pressed='true']").doesNotExist())
+                .andExpect(xpath("//form[@id='balance-form']//button[@aria-pressed='false']").nodeCount(3))
+                .andExpect(xpath("//p[@id='balance-status'][@role='status']").exists())
+                .andExpect(xpath("//*[@data-testid='balance-login-hint']").doesNotExist());
+    }
+
+    @Test
+    void viewerWhoVotedSeesTiltCountsSummaryAndTheirOwnChoice() throws Exception {
+        long authorId = createUser("voted-author");
+        long viewerId = createUser("voted-viewer");
+        long trialId = createTrial(authorId, "test trial", "situation", "claim A", "claim B");
+        insertVotes(trialId, 6, 2, 2);
+        jdbcTemplate.update("INSERT INTO votes (user_id, trial_id, choice) VALUES (?, ?, 'B_BAD')", viewerId, trialId);
+        UserPrincipal viewer = new UserPrincipal(viewerId, "voted-viewer", "voted-viewer", "test-password-hash");
+
+        // A=6, B=3, N=2 (11 votes): 55% / 27% / 18%, tilt 18 x 3 / 11 = -4.9
+        mockMvc.perform(get("/trials/{id}", trialId).with(user(viewer)))
+                .andExpect(status().isOk())
+                .andExpect(xpath("//section[@id='balance-vote']/@data-show-results").string("true"))
+                .andExpect(xpath("//section[@id='balance-vote']/@data-can-vote").string("true"))
+                .andExpect(xpath("//section[@id='balance-vote']/@data-verdict").string("A_BAD"))
+                .andExpect(xpath("//section[@id='balance-vote']/@style").string("--tilt: -4.9deg"))
+                .andExpect(xpath("//form[@id='balance-form']//button[@aria-pressed='true']/@value").string("B_BAD"))
+                .andExpect(xpath("//form[@id='balance-form']//button[@aria-pressed='true']").nodeCount(1))
+                .andExpect(xpath("//*[@data-testid='balance-count-a']").string("6票（55%）"))
+                .andExpect(xpath("//*[@data-testid='balance-count-neither']").string("2票（18%）"))
+                .andExpect(xpath("//*[@data-testid='balance-count-b']").string("3票（27%）"))
+                .andExpect(xpath("//*[@data-testid='balance-verdict']").doesNotExist())
+                .andExpect(xpath("//*[@data-testid='balance-summary']").string(
+                        "判決：Aが悪い。Aが悪い 6票（55%）、どちらも悪くない 2票（18%）、Bが悪い 3票（27%）"));
+    }
+
+    @Test
+    void anonymousVisitorSeesTheTiltedBalanceAndCountsButCannotVote() throws Exception {
+        long authorId = createUser("anonymous-balance-author");
+        long trialId = createTrial(authorId, "test trial", "situation", "claim A", "claim B");
+        insertVotes(trialId, 6, 2, 2);
+
+        mockMvc.perform(get("/trials/{id}", trialId).with(anonymous()))
+                .andExpect(status().isOk())
+                .andExpect(xpath("//section[@id='balance-vote']/@data-show-results").string("true"))
+                .andExpect(xpath("//section[@id='balance-vote']/@data-can-vote").string("false"))
+                .andExpect(xpath("//section[@id='balance-vote']/@data-verdict").string("A_BAD"))
+                .andExpect(xpath("//section[@id='balance-vote']/@style").string("--tilt: -7.2deg"))
+                .andExpect(xpath("//form[@id='balance-form']").doesNotExist())
+                .andExpect(xpath("//section[@id='balance-vote']//button").doesNotExist())
+                .andExpect(xpath("//div[@class='balance-controls'][@aria-hidden='true']/div").nodeCount(3))
+                .andExpect(xpath("//*[@data-testid='balance-count-a']").string("6票（60%）"))
+                .andExpect(xpath("//*[@data-testid='balance-count-neither']").string("2票（20%）"))
+                .andExpect(xpath("//*[@data-testid='balance-count-b']").string("2票（20%）"))
+                .andExpect(xpath("//*[@data-testid='balance-login-hint']").string("ログインすると投票できます。"))
+                .andExpect(xpath("//*[@data-testid='balance-login-hint']/a/@href").string("/login"));
+    }
+
+    @Test
+    void trialAuthorSeesResultsWithoutVoteButtonsOrLoginHint() throws Exception {
+        long authorId = createUser("balance-own-author");
+        long trialId = createTrial(authorId, "test trial", "situation", "claim A", "claim B");
+        insertVotes(trialId, 2, 6, 2);
+        UserPrincipal author = new UserPrincipal(
+                authorId, "balance-own-author", "balance-own-author", "test-password-hash");
+
+        mockMvc.perform(get("/trials/{id}", trialId).with(user(author)))
+                .andExpect(status().isOk())
+                .andExpect(xpath("//section[@id='balance-vote']/@data-show-results").string("true"))
+                .andExpect(xpath("//section[@id='balance-vote']/@data-can-vote").string("false"))
+                .andExpect(xpath("//section[@id='balance-vote']/@data-verdict").string("B_BAD"))
+                .andExpect(xpath("//section[@id='balance-vote']/@style").string("--tilt: 7.2deg"))
+                .andExpect(xpath("//section[@id='balance-vote']//button").doesNotExist())
+                .andExpect(xpath("//*[@data-testid='balance-count-b']").string("6票（60%）"))
+                .andExpect(xpath("//*[@data-testid='balance-login-hint']").doesNotExist())
+                .andExpect(content().string(containsString("あなたの投稿です。投票はできません。")));
+    }
+
+    @Test
+    void tiedVotesShowALevelBalanceWithADrawVerdict() throws Exception {
+        long authorId = createUser("draw-author");
+        long trialId = createTrial(authorId, "test trial", "situation", "claim A", "claim B");
+        insertVotes(trialId, 3, 3, 1);
+
+        mockMvc.perform(get("/trials/{id}", trialId).with(anonymous()))
+                .andExpect(status().isOk())
+                .andExpect(xpath("//section[@id='balance-vote']/@data-verdict").string("DRAW"))
+                .andExpect(xpath("//section[@id='balance-vote']/@style").string("--tilt: 0deg"))
+                .andExpect(xpath("//*[@data-testid='balance-verdict']").string("両成敗"))
+                .andExpect(xpath("//*[@data-testid='balance-summary']").string(
+                        "判決：両成敗。Aが悪い 3票（43%）、どちらも悪くない 1票（14%）、Bが悪い 3票（43%）"));
+    }
+
+    @Test
+    void trialWithNoVotesShowsALevelBalanceAndNoVotesYet() throws Exception {
+        long authorId = createUser("no-votes-author");
+        long trialId = createTrial(authorId, "test trial", "situation", "claim A", "claim B");
+
+        mockMvc.perform(get("/trials/{id}", trialId).with(anonymous()))
+                .andExpect(status().isOk())
+                .andExpect(xpath("//section[@id='balance-vote']/@data-verdict").string("NONE"))
+                .andExpect(xpath("//section[@id='balance-vote']/@style").string("--tilt: 0deg"))
+                .andExpect(xpath("//*[@data-testid='balance-verdict']").string("まだ投票がありません"))
+                .andExpect(xpath("//*[@data-testid='balance-count-a']").string("0票"))
+                .andExpect(xpath("//*[@data-testid='balance-count-neither']").string("0票"))
+                .andExpect(xpath("//*[@data-testid='balance-count-b']").string("0票"))
+                .andExpect(content().string(not(containsString("両成敗"))));
     }
 
     @Test
