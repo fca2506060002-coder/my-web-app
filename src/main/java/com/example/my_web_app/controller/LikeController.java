@@ -44,6 +44,11 @@ public class LikeController {
 			return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
 					.body(java.util.Map.of("liked", liked));
 		}
-		return "/".equals(returnTo) ? "redirect:/" : "redirect:/trials/" + trialId;
+		return isHomeReturn(returnTo) ? "redirect:" + returnTo : "redirect:/trials/" + trialId;
+	}
+
+	// Only allow returning to the home feed (optionally focused on a like button); never an arbitrary URL.
+	private static boolean isHomeReturn(String returnTo) {
+		return returnTo.matches("/(\\?focus=like-[1-9]\\d{0,18})?");
 	}
 }
