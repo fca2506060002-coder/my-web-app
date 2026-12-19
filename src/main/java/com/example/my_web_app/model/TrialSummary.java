@@ -6,7 +6,10 @@ public record TrialSummary(
 		long id,
 		String title,
 		OffsetDateTime createdAt,
-		long likeCount) {
+		long likeCount,
+		long authorId,
+		String authorName,
+		TrialCategory category) {
 
 	public String createdDate() {
 		return DateDisplay.format(createdAt);

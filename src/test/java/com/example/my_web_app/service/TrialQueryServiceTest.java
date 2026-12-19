@@ -54,8 +54,8 @@ class TrialQueryServiceTest {
 		jdbcTemplate.execute("TRUNCATE TABLE votes, likes, trials, users RESTART IDENTITY CASCADE");
 		authorId = createUser("test-author");
 		trialId = jdbcTemplate.queryForObject("""
-				INSERT INTO trials (author_id, title, situation, claim_a, claim_b, created_at)
-				VALUES (?, 'title', 'situation', 'claim a', 'claim b', ?)
+				INSERT INTO trials (author_id, title, situation, claim_a, claim_b, created_at, category)
+				VALUES (?, 'title', 'situation', 'claim a', 'claim b', ?, 'OTHER')
 				RETURNING id
 				""", Long.class, authorId,
 				OffsetDateTime.of(2026, 11, 1, 0, 0, 0, 0, ZoneOffset.UTC));

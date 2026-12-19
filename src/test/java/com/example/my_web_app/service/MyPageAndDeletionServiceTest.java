@@ -107,8 +107,8 @@ class MyPageAndDeletionServiceTest {
 
 	private long createTrial(long authorId, String title) {
 		return jdbcTemplate.queryForObject("""
-				INSERT INTO trials (author_id, title, situation, claim_a, claim_b)
-				VALUES (?, ?, 'situation', 'claim a', 'claim b')
+				INSERT INTO trials (author_id, title, situation, claim_a, claim_b, category)
+				VALUES (?, ?, 'situation', 'claim a', 'claim b', 'OTHER')
 				RETURNING id
 				""", Long.class, authorId, title);
 	}

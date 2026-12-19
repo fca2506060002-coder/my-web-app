@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.example.my_web_app.model.TrialCategory;
 import com.example.my_web_app.model.TrialDetail;
 import com.example.my_web_app.model.TrialResults;
 import com.example.my_web_app.model.TrialResults.ChoiceResult;
@@ -24,7 +25,12 @@ public class TrialQueryService {
 
 	public TrialRepository.TrialPage findNewestTrialsPage(
 			OffsetDateTime cursorCreatedAt, Long cursorId, int pageSize) {
-		return trialRepository.findNewestTrialsPage(cursorCreatedAt, cursorId, pageSize);
+		return findNewestTrialsPage(null, cursorCreatedAt, cursorId, pageSize);
+	}
+
+	public TrialRepository.TrialPage findNewestTrialsPage(
+			TrialCategory category, OffsetDateTime cursorCreatedAt, Long cursorId, int pageSize) {
+		return trialRepository.findNewestTrialsPage(category, cursorCreatedAt, cursorId, pageSize);
 	}
 
 	public Optional<TrialDetail> findPublicTrialDetail(long trialId) {

@@ -23,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 
 import com.example.my_web_app.service.AuthorVoteForbiddenException;
+import com.example.my_web_app.service.UserNotFoundException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -54,6 +55,14 @@ public class GlobalExceptionHandler {
                 HttpStatus.NOT_FOUND,
                 "ページが見つかりません",
                 "お探しのページは見つかりませんでした。");
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ModelAndView handleUserNotFound(UserNotFoundException ignored) {
+        return createErrorPage(
+                HttpStatus.NOT_FOUND,
+                "ユーザーが見つかりません",
+                "お探しのユーザーは見つかりませんでした。");
     }
 
     @ExceptionHandler(ResponseStatusException.class)

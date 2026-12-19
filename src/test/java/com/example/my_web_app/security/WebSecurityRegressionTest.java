@@ -98,7 +98,7 @@ class WebSecurityRegressionTest {
 						.param("title", "anonymous post")
 						.param("situation", "situation")
 						.param("claimA", "A claim")
-						.param("claimB", "B claim"))
+						.param("category", "OTHER").param("claimB", "B claim"))
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/login"));
 		mockMvc.perform(post("/trials/{id}/vote", trialId)
@@ -203,15 +203,17 @@ class WebSecurityRegressionTest {
 						.param("title", dangerousTitle)
 						.param("situation", "situation")
 						.param("claimA", "A claim")
-						.param("claimB", "B claim"))
+						.param("category", "OTHER").param("claimB", "B claim"))
 				.andExpect(status().is3xxRedirection())
 				.andReturn();
 		long submittedTrialId = trialIdFromRedirect(submitted);
 
+		// Spec 002 (FR-011) shows author names publicly; the password must still never appear.
 		mockMvc.perform(get("/").accept(MediaType.TEXT_HTML).with(anonymous()))
 				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("escaped-author")))
 				.andExpect(content().string(org.hamcrest.Matchers.not(
-						containsString("escaped-author"))));
+						containsString(password))));
 		mockMvc.perform(get("/trials/{id}", submittedTrialId)
 						.accept(MediaType.TEXT_HTML)
 						.with(anonymous()))
@@ -219,8 +221,7 @@ class WebSecurityRegressionTest {
 				.andExpect(content().string(containsString("&lt;script&gt;")))
 				.andExpect(content().string(org.hamcrest.Matchers.not(
 						containsString("<script>"))))
-				.andExpect(content().string(org.hamcrest.Matchers.not(
-						containsString("escaped-author"))))
+				.andExpect(content().string(containsString("escaped-author")))
 				.andExpect(content().string(org.hamcrest.Matchers.not(
 						containsString(password))));
 		mockMvc.perform(get("/trials/{id}/results", submittedTrialId)
@@ -322,8 +323,8 @@ class WebSecurityRegressionTest {
 
 	private long createTrial(long ownerId, String title, String situation) {
 		return jdbcTemplate.queryForObject("""
-				INSERT INTO trials (author_id, title, situation, claim_a, claim_b)
-				VALUES (?, ?, ?, 'A claim', 'B claim')
+				INSERT INTO trials (author_id, title, situation, claim_a, claim_b, category)
+				VALUES (?, ?, ?, 'A claim', 'B claim', 'OTHER')
 				RETURNING id
 				""", Long.class, ownerId, title, situation);
 	}

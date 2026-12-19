@@ -21,7 +21,16 @@
 
     <div class="feed-tabs"><span>新着</span></div>
 
-    <p class="empty-state" th:if="${#lists.isEmpty(trials)}">裁判はまだ投稿されていません。</p>
+    <nav class="category-filter" aria-label="カテゴリで絞り込む">
+        <a th:href="@{/}" th:attr="aria-current=${selectedCategory == ''} ? 'page' : null">すべて</a>
+        <a th:each="option : ${categories}"
+           th:href="@{/(category=${option.code()})}"
+           th:text="${option.label()}"
+           th:attr="aria-current=${selectedCategory == option.code()} ? 'page' : null">浮気</a>
+    </nav>
+
+    <p class="empty-state" th:if="${#lists.isEmpty(trials) and selectedCategory == ''}">裁判はまだ投稿されていません。</p>
+    <p class="empty-state" th:if="${#lists.isEmpty(trials) and selectedCategory != ''}">このカテゴリの事件はまだありません。</p>
 
     <div th:replace="~{fragments/trial-list :: trialList(${trials}, ${nextCreatedAt}, ${nextId}, ${hasMore})}">
         <ul id="trial-list"></ul>
@@ -34,7 +43,7 @@
             th:if="${hasMore}">もっと見る</button>
     <p id="trial-list-status" class="status-message" role="status" aria-live="polite"></p>
 
-    <script th:src="@{/js/home.js}" defer></script>
+    <script th:src="@{/js/home.js}" defer="defer"></script>
 </section>
 </body>
 </html>

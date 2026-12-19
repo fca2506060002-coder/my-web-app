@@ -30,6 +30,11 @@
 
         try {
             const query = new URLSearchParams({ createdAt, id });
+            // Keep the home feed's category filter when loading the next page.
+            const category = trialList.dataset.category;
+            if (category) {
+                query.set('category', category);
+            }
             const response = await fetch(`/trials/newest?${query}`, {
                 headers: { Accept: 'text/html' }
             });

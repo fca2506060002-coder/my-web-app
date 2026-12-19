@@ -20,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 import com.example.my_web_app.model.MyPage;
+import com.example.my_web_app.model.TrialCategory;
 import com.example.my_web_app.model.TrialSummary;
 import com.example.my_web_app.service.DatabaseUserDetailsService.UserPrincipal;
 import com.example.my_web_app.service.MyPageService;
@@ -80,8 +81,8 @@ class MyPageControllerTest {
 				RETURNING id
 				""", Long.class);
 		trialId = jdbcTemplate.queryForObject("""
-				INSERT INTO trials (author_id, title, situation, claim_a, claim_b)
-				VALUES (?, 'my trial', 'situation', 'claim a', 'claim b')
+				INSERT INTO trials (author_id, title, situation, claim_a, claim_b, category)
+				VALUES (?, 'my trial', 'situation', 'claim a', 'claim b', 'OTHER')
 				RETURNING id
 				""", Long.class, userId);
 		long otherUserId = jdbcTemplate.queryForObject("""
@@ -90,8 +91,8 @@ class MyPageControllerTest {
 				RETURNING id
 				""", Long.class);
 		otherTrialId = jdbcTemplate.queryForObject("""
-				INSERT INTO trials (author_id, title, situation, claim_a, claim_b)
-				VALUES (?, 'not my trial', 'situation', 'claim a', 'claim b')
+				INSERT INTO trials (author_id, title, situation, claim_a, claim_b, category)
+				VALUES (?, 'not my trial', 'situation', 'claim a', 'claim b', 'OTHER')
 				RETURNING id
 				""", Long.class, otherUserId);
 		userPrincipal = new UserPrincipal(
@@ -115,9 +116,12 @@ class MyPageControllerTest {
 				trialId,
 				"my trial",
 				OffsetDateTime.parse("2026-11-28T10:00:00Z"),
-				0);
+				0,
+				userId,
+				"current-user",
+				TrialCategory.OTHER);
 		when(myPageService.getMyPage(userId))
-				.thenReturn(new MyPage("current-user", List.of(trial)));
+				.thenReturn(new MyPage("current-user", List.of(trial), List.of(), List.of()));
 
 		mockMvc.perform(get("/me")
 						.accept(MediaType.TEXT_HTML)

@@ -25,6 +25,8 @@ public class SecurityConfiguration {
 						.authenticated()
 						.requestMatchers(HttpMethod.GET, "/trials/*")
 						.permitAll()
+						.requestMatchers(HttpMethod.GET, "/users/*")
+						.permitAll()
 						.anyRequest()
 						.authenticated())
 				.formLogin(form -> form

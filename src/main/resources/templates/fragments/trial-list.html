@@ -3,14 +3,18 @@
     th:fragment="trialList(trials, nextCreatedAt, nextId, hasMore)"
     th:attr="data-next-created-at=${nextCreatedAt},
              data-next-id=${nextId},
-             data-has-more=${hasMore}">
+             data-has-more=${hasMore},
+             data-category=${selectedCategory}">
     <li class="trial-card" th:each="trial : ${trials}">
         <article>
             <h2>
                 <a th:href="@{/trials/{id}(id=${trial.id})}"
                    th:text="${trial.title}">裁判のタイトル</a>
             </h2>
-            <p>
+            <p class="trial-meta">
+                <span class="category-badge" th:text="${trial.category.label()}">浮気</span>
+                <a class="author-link" th:href="@{/users/{id}(id=${trial.authorId})}"
+                   th:text="${trial.authorName}">ユーザー名</a>
                 <time th:datetime="${trial.createdAt}" th:text="${trial.createdDate}">
                     投稿日
                 </time>

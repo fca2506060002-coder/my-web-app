@@ -15,6 +15,7 @@ import org.mockito.Answers;
 import org.mockito.invocation.Invocation;
 
 import com.example.my_web_app.model.TrialSubmissionForm;
+import com.example.my_web_app.model.TrialCategory;
 import com.example.my_web_app.repository.TrialRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -158,7 +159,42 @@ class TrialSubmissionServiceTest {
 		var invocations = new ArrayList<>(mockingDetails(trialRepository).getInvocations());
 		Invocation invocation = invocations.get(invocationIndex);
 		assertThat(invocation.getArguments())
-				.containsExactly(authorId, title, situation, claimA, claimB);
+				.containsExactly(authorId, title, situation, claimA, claimB, TrialCategory.OTHER, true);
+	}
+
+	@Test
+	void savesChosenCategoryAndCommentSetting() {
+		TrialSubmissionForm form = form("title", "situation", "claim A", "claim B");
+		form.setCategory("CHEATING");
+		form.setAllowComments(false);
+
+		trialSubmissionService.submitTrial(AUTHOR_ID, form);
+
+		Invocation invocation = mockingDetails(trialRepository).getInvocations().iterator().next();
+		assertThat(invocation.getArguments())
+				.containsExactly(AUTHOR_ID, "title", "situation", "claim A", "claim B",
+						TrialCategory.CHEATING, false);
+	}
+
+	@Test
+	void newFormAcceptsCommentsByDefault() {
+		assertThat(new TrialSubmissionForm().isAllowComments()).isTrue();
+	}
+
+	@Test
+	void rejectsMissingOrUnknownCategoryWithoutSaving() {
+		TrialSubmissionForm missing = form("title", "situation", "claim A", "claim B");
+		missing.setCategory(null);
+		TrialSubmissionForm unknown = form("title", "situation", "claim A", "claim B");
+		unknown.setCategory("XXX");
+
+		assertThatThrownBy(() -> trialSubmissionService.submitTrial(AUTHOR_ID, missing))
+				.isInstanceOf(IllegalArgumentException.class)
+				.hasMessage("カテゴリを選んでください");
+		assertThatThrownBy(() -> trialSubmissionService.submitTrial(AUTHOR_ID, unknown))
+				.isInstanceOf(IllegalArgumentException.class)
+				.hasMessage("カテゴリを選んでください");
+		verifyNoInteractions(trialRepository);
 	}
 
 	private static TrialSubmissionForm form(
@@ -167,6 +203,7 @@ class TrialSubmissionServiceTest {
 		form.setTitle(title);
 		form.setSituation(situation);
 		form.setClaimA(claimA);
+		form.setCategory("OTHER");
 		form.setClaimB(claimB);
 		return form;
 	}

@@ -85,7 +85,7 @@ class AcceptanceFlowTest {
 						.param("title", TRIAL_TITLE)
 						.param("situation", "S".repeat(1000))
 						.param("claimA", "A".repeat(500))
-						.param("claimB", "B".repeat(500)))
+						.param("category", "OTHER").param("claimB", "B".repeat(500)))
 				.andExpect(status().is3xxRedirection())
 				.andReturn();
 		long trialId = trialIdFromRedirect(submission);
@@ -102,8 +102,9 @@ class AcceptanceFlowTest {
 						.with(anonymous()))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString(TRIAL_TITLE)))
-				.andExpect(content().string(org.hamcrest.Matchers.not(
-						containsString(AUTHOR_USERNAME))));
+				// Spec 002 (FR-011) replaced anonymous authors: the detail page names and links the author.
+				.andExpect(content().string(containsString(AUTHOR_USERNAME)))
+				.andExpect(content().string(containsString("/users/" + userId(AUTHOR_USERNAME))));
 		mockMvc.perform(get("/trials/{id}/results", trialId)
 						.accept(MediaType.TEXT_HTML)
 						.with(anonymous()))
@@ -208,7 +209,7 @@ class AcceptanceFlowTest {
 						.param("title", "T".repeat(101))
 						.param("situation", "situation")
 						.param("claimA", "claim A")
-						.param("claimB", "claim B"))
+						.param("category", "OTHER").param("claimB", "claim B"))
 				.andExpect(status().isOk());
 	}
 
@@ -220,7 +221,7 @@ class AcceptanceFlowTest {
 						.param("title", "anonymous post")
 						.param("situation", "situation")
 						.param("claimA", "claim A")
-						.param("claimB", "claim B"))
+						.param("category", "OTHER").param("claimB", "claim B"))
 				.andExpect(status().is3xxRedirection());
 		assertThat(count("trials")).isEqualTo(1);
 	}

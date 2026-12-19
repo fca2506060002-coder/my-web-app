@@ -1,10 +1,9 @@
-﻿package com.example.my_web_app.controller;
+package com.example.my_web_app.controller;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -15,13 +14,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.example.my_web_app.model.TrialCategory;
 import com.example.my_web_app.model.TrialSummary;
 import com.example.my_web_app.repository.TrialRepository.TrialPage;
 import com.example.my_web_app.service.TrialQueryService;
-import com.example.my_web_app.service.LikeService;
-import com.example.my_web_app.service.DatabaseUserDetailsService.UserPrincipal;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 
 @Controller
 public class HomeController {
@@ -29,18 +26,22 @@ public class HomeController {
 	private static final int PAGE_SIZE = 10;
 
 	private final TrialQueryService trialQueryService;
-	private final LikeService likeService;
+	private final LikeViewSupport likeViewSupport;
 
-	public HomeController(TrialQueryService trialQueryService, LikeService likeService) {
+	public HomeController(TrialQueryService trialQueryService, LikeViewSupport likeViewSupport) {
 		this.trialQueryService = trialQueryService;
-		this.likeService = likeService;
+		this.likeViewSupport = likeViewSupport;
 	}
 
 	@GetMapping("/")
-	public ModelAndView home(Authentication authentication) {
-		TrialPage page = trialQueryService.findNewestTrialsPage(null, null, PAGE_SIZE);
-		ModelAndView modelAndView = createTrialListView("home", page);
+	public ModelAndView home(
+			@RequestParam(name = "category", required = false) String categoryCode,
+			Authentication authentication) {
+		TrialCategory category = parseCategory(categoryCode);
+		TrialPage page = trialQueryService.findNewestTrialsPage(category, null, null, PAGE_SIZE);
+		ModelAndView modelAndView = createTrialListView("home", page, category);
 		modelAndView.addObject("pageTitle", "ホーム");
+		modelAndView.addObject("categories", TrialCategory.values());
 		addLikeState(modelAndView, page, authentication);
 		return modelAndView;
 	}
@@ -49,19 +50,31 @@ public class HomeController {
 	public ModelAndView newestTrials(
 			@RequestParam("createdAt") String createdAt,
 			@RequestParam("id") String id,
+			@RequestParam(name = "category", required = false) String categoryCode,
 			HttpServletResponse response, Authentication authentication) {
+		TrialCategory category = parseCategory(categoryCode);
 		Cursor cursor = parseCursor(createdAt, id);
 		TrialPage page = trialQueryService.findNewestTrialsPage(
-				cursor.createdAt(), cursor.id(), PAGE_SIZE);
+				category, cursor.createdAt(), cursor.id(), PAGE_SIZE);
 
 		response.setCharacterEncoding("UTF-8");
 		response.setContentType("text/html; charset=UTF-8");
-		ModelAndView modelAndView = createTrialListView("fragments/trial-list", page);
+		ModelAndView modelAndView = createTrialListView("fragments/trial-list", page, category);
 		addLikeState(modelAndView, page, authentication);
 		return modelAndView;
 	}
 
-	private ModelAndView createTrialListView(String viewName, TrialPage page) {
+	// No value or an empty value means "all categories"; anything outside the fixed list is a 400.
+	private TrialCategory parseCategory(String categoryCode) {
+		if (categoryCode == null || categoryCode.isEmpty()) {
+			return null;
+		}
+		return TrialCategory.fromCode(categoryCode)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.BAD_REQUEST, "Unknown trial category."));
+	}
+
+	private ModelAndView createTrialListView(String viewName, TrialPage page, TrialCategory category) {
 		List<TrialSummary> trials = page.trials();
 		boolean hasMore = page.hasMore() && !trials.isEmpty();
 		String nextCreatedAt = "";
@@ -76,22 +89,13 @@ public class HomeController {
 				"trials", trials,
 				"hasMore", hasMore,
 				"nextCreatedAt", nextCreatedAt,
-				"nextId", nextId));
+				"nextId", nextId,
+				"selectedCategory", category == null ? "" : category.code()));
 	}
 
 	private void addLikeState(ModelAndView modelAndView, TrialPage page, Authentication authentication) {
-		UserPrincipal user = authentication != null
-				&& authentication.isAuthenticated()
-				&& !(authentication instanceof AnonymousAuthenticationToken)
-				&& authentication.getPrincipal() instanceof UserPrincipal principal
-				? principal
-				: null;
-		modelAndView.addObject("isAuthenticated", user != null);
-		Set<Long> likedTrialIds = user == null ? Set.of() : page.trials().stream()
-				.filter(trial -> likeService.isLiked(user.id(), trial.id()))
-				.map(TrialSummary::id)
-				.collect(java.util.stream.Collectors.toSet());
-		modelAndView.addObject("likedTrialIds", likedTrialIds);
+		likeViewSupport.addLikeState(
+				modelAndView, page.trials(), likeViewSupport.currentUser(authentication));
 	}
 
 	private Cursor parseCursor(String createdAt, String id) {

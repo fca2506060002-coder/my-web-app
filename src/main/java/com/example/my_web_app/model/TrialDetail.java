@@ -9,7 +9,11 @@ public record TrialDetail(
 		String claimA,
 		String claimB,
 		OffsetDateTime createdAt,
-		long likeCount) {
+		long likeCount,
+		long authorId,
+		String authorName,
+		TrialCategory category,
+		boolean allowComments) {
 
 	public String createdDate() {
 		return DateDisplay.format(createdAt);

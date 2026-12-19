@@ -4,6 +4,11 @@
 <body>
 <article class="page-card detail-page" th:fragment="content" aria-labelledby="trial-title">
     <h1 id="trial-title" th:text="${trial.title}">投稿タイトル</h1>
+    <p class="trial-meta">
+        <span class="category-badge" data-testid="trial-category" th:text="${trial.category.label()}">浮気</span>
+        <a class="author-link" data-testid="trial-author"
+           th:href="@{/users/{id}(id=${trial.authorId})}" th:text="${trial.authorName}">ユーザー名</a>
+    </p>
     <p>投稿日時: <time th:datetime="${trial.createdAt}" th:text="${trial.createdDate}">投稿日時</time></p>
 
     <section class="content-panel" aria-labelledby="situation-heading">
@@ -62,7 +67,8 @@
                 <p class="comment-body" th:text="${comment.body}">コメント本文</p>
             </li>
         </ol>
-        <form th:if="${isAuthenticated}" th:action="@{/trials/{id}/comments(id=${trial.id})}" th:object="${commentForm}" method="post">
+        <p th:unless="${trial.allowComments}" class="empty-state" data-testid="comments-closed">この事件はコメントを受け付けていません</p>
+        <form th:if="${isAuthenticated and trial.allowComments}" data-testid="comment-form" th:action="@{/trials/{id}/comments(id=${trial.id})}" th:object="${commentForm}" method="post">
             <div class="form-field">
                 <label for="comment-body">コメントを書く</label>
                 <textarea id="comment-body" th:field="*{body}" rows="4" maxlength="1000" required="required"></textarea>
@@ -71,7 +77,7 @@
             </div>
             <button class="button button-primary" type="submit">コメントを投稿</button>
         </form>
-        <p th:unless="${isAuthenticated}"><a th:href="@{/login}">ログイン</a>するとコメントできます。</p>
+        <p th:if="${!isAuthenticated and trial.allowComments}"><a th:href="@{/login}">ログイン</a>するとコメントできます。</p>
     </section>
     <p><a class="button button-primary" data-testid="vote-results-link" th:href="@{/trials/{id}/results(id=${trial.id})}">投票結果を見る</a></p>
     <p><a class="button button-secondary" th:href="@{/}">ホームへ戻る</a></p>
