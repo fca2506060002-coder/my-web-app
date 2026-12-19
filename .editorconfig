@@ -1,0 +1,6 @@
+# EditorConfig: https://editorconfig.org
+# Keep every file in UTF-8 so Japanese text is not saved as Shift-JIS (mojibake).
+root = true
+
+[*]
+charset = utf-8
